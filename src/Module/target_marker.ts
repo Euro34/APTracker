@@ -124,7 +124,7 @@ class VideoManager {
 		this.video.load();
 		
 		this.video.addEventListener('loadeddata', () => {
-			this.video.currentTime = this.state.targetCurrentTime;
+			if (Number.isFinite(this.state.targetCurrentTime)) this.video.currentTime = this.state.targetCurrentTime;
 			this.dontUpdatePlayhead = false;
 			this.updatePlayhead();
 			this.panZoom.resetView();
@@ -133,7 +133,7 @@ class VideoManager {
 	}
 
 	public updateCurrentTime() {
-		this.video.currentTime = this.state.targetCurrentTime;
+		if (Number.isFinite(this.state.targetCurrentTime)) this.video.currentTime = this.state.targetCurrentTime;
 		this.updatePlayhead();
 	}
 

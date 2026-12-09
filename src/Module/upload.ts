@@ -110,6 +110,8 @@ export class Upload {
 
 		try {
 			const frameTimestamps = await extractAllFrameTimestamps(videos, signal);
+			// A newer upload or an import superseded this run: don't overwrite its timestamps
+			if (signal.aborted) return;
 			frameTimestamps.forEach((ts, idx) => {
 				this.states[idx].updateTimestamps(ts);
 			});
@@ -164,6 +166,19 @@ export class Upload {
 			card.append(video, filename, removeBtn);
 			this.previewGrid.appendChild(card);
 		});
+	}
+
+	// Drop all uploaded files and cancel any running extraction (used before importing a session)
+	public clear(): void {
+		if (this.frameExtractionController) {
+			this.frameExtractionController.abort();
+			this.frameExtractionController = null;
+		}
+		this.previewGrid.querySelectorAll("video").forEach((video) => {
+			if (video.src) URL.revokeObjectURL(video.src);
+		});
+		this.fileCache.clear();
+		this.render();
 	}
 
 	private import() {

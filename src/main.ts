@@ -51,7 +51,19 @@ class APTracker {
     public targetMarker = new TargetMarker(this.states);
     public result: (Point3D | null)[] = [];
 
+    // Persistent, DOM-attached file input for importing. A detached input created per click
+    // can be garbage-collected while the file dialog is open, so change never fires.
+    private importInput: HTMLInputElement;
+    private isImporting = false;
+
     constructor() {
+        this.importInput = document.createElement("input");
+        this.importInput.type = "file";
+        this.importInput.accept = ".json,application/json";
+        this.importInput.style.display = "none";
+        document.body.appendChild(this.importInput);
+        this.importInput.addEventListener("change", () => this.handleImportFile());
+
         document.getElementById("export")!.addEventListener("click", () => this.exportData());
         document.getElementById("import")!.addEventListener("click", () => this.importData());
         document.getElementById("calculate")!.addEventListener("click", () => this.calculateTriangulation());
@@ -80,8 +92,6 @@ class APTracker {
         this.states.forEach((state, idx) => {
             console.log((idx+1) + "\n" + state.toString());
         })
-
-        console.log(this.result);
     }
 
     private updateUploadStatus() {
@@ -235,70 +245,82 @@ class APTracker {
     }
 
     private importData(): void {
-        const input = document.createElement("input");
-        input.type = "file";
-        input.accept = ".json,application/json";
+        if (this.isImporting) return;
+        this.importInput.click();
+    }
 
-        input.addEventListener("change", async () => {
-            const file = input.files?.[0];
-            if (!file) return;
+    private async handleImportFile(): Promise<void> {
+        const input = this.importInput;
+        const file = input.files?.[0];
+        // Clear so choosing the same file again still fires `change`
+        input.value = "";
+        if (!file || this.isImporting) return;
 
-            try {
-                const text = await file.text();
-                const data: APTrackerExport = JSON.parse(text);
+        this.isImporting = true;
+        try {
+            const text = await file.text();
+            const data: APTrackerExport = JSON.parse(text);
 
-                if (data.version !== version) {
-                    alert("Incompatible export file version.");
-                    return;
-                }
-
-                // Restore video files into states
-                if (data.hasVideoData && data.videos.length > 0) {
-                    const restoredFiles = data.videos.map((v) => this.dataUrlToFile(v.dataUrl!, v));
-                    restoredFiles.forEach((file, i) => {
-                        this.states[i].updateVideo(file);
-                    });
-                } else {
-                    alert("Session restored (no video data in file).\nPlease re-upload the original video files.");
-                }
-
-                // Restore per-state data
-                data.states.forEach((saved, i) => {
-                    const state = this.states[i];
-                    if (!state) return;
-                    if (saved.frameTimestamps.length !== 0)state.updateTimestamps(saved.frameTimestamps);
-                    if (!Number.isNaN(saved.startFrame) && !Number.isNaN(saved.endFrame)) state.updateTrim(saved.startFrame, saved.endFrame);
-                    if (!Number.isNaN(saved.refCurrentTime)) state.refCurrentTime = saved.refCurrentTime;
-                    if (!Number.isNaN(saved.targetCurrentTime)) state.targetCurrentTime = saved.targetCurrentTime;
-
-                    let referenceMarksCount = 0;
-                    saved.referenceMarks.forEach((mark) => { if (mark !== null) referenceMarksCount++; });
-                    if (referenceMarksCount !== 0) saved.referenceMarks.forEach((mark, j) => state.updateReferenceMarks(j, mark));
-
-                    let targetMarksCount = 0;
-                    saved.targetMarks.forEach((mark) => { if (mark !== null) targetMarksCount++; })
-                    if (targetMarksCount !== 0) saved.targetMarks.forEach((mark, j) => state.updateTargetMarks(j, mark));
-                    
-                    state.dispatchEvent(new Event("onImport"));
-                });
-
-                // RefObjDim
-                if (data.referenceObject !== null) {
-                    this.updateReferenceObject(data.referenceObject.width, data.referenceObject.length, data.referenceObject.height);
-                    this.refObjDim.imported(data.referenceObject.width, data.referenceObject.length, data.referenceObject.height);
-                }
-
-                if (data.result && data.result.length > 0) {
-                    this.result = data.result;
-                }
-
-                console.log("Import successful");
-            } catch (err) {
-                alert("Failed to import: file is corrupted or not a valid APTracker export.");
-                console.error(err);
+            if (data.version !== version) {
+                alert("Incompatible export file version.");
+                return;
             }
-        }, { once: true });
-        input.click();
+
+            // Start from a clean slate so the import replaces, not merges into, the current session
+            this.upload.clear();
+            this.states.forEach((state) => state.reset());
+            this.result = [];
+            this.updateCalculateMarkerStatus();
+
+            // Restore video files into states
+            if (data.hasVideoData && data.videos.length > 0) {
+                const restoredFiles = data.videos.map((v) => this.dataUrlToFile(v.dataUrl!, v));
+                restoredFiles.forEach((file, i) => {
+                    this.states[i].updateVideo(file);
+                });
+            } else {
+                alert("Session restored (no video data in file).\nPlease re-upload the original video files.");
+            }
+
+            // Restore per-state data
+            data.states.forEach((saved, i) => {
+                const state = this.states[i];
+                if (!state) return;
+                if (saved.frameTimestamps.length !== 0)state.updateTimestamps(saved.frameTimestamps);
+                if (!Number.isNaN(saved.startFrame) && !Number.isNaN(saved.endFrame)) state.updateTrim(saved.startFrame, saved.endFrame);
+                if (!Number.isNaN(saved.refCurrentTime)) state.refCurrentTime = saved.refCurrentTime;
+                if (!Number.isNaN(saved.targetCurrentTime)) state.targetCurrentTime = saved.targetCurrentTime;
+
+                let referenceMarksCount = 0;
+                saved.referenceMarks.forEach((mark) => { if (mark !== null) referenceMarksCount++; });
+                if (referenceMarksCount !== 0) saved.referenceMarks.forEach((mark, j) => state.updateReferenceMarks(j, mark));
+
+                let targetMarksCount = 0;
+                saved.targetMarks.forEach((mark) => { if (mark !== null) targetMarksCount++; })
+                if (targetMarksCount !== 0) saved.targetMarks.forEach((mark, j) => state.updateTargetMarks(j, mark));
+                
+                state.dispatchEvent(new Event("onImport"));
+            });
+
+            // RefObjDim
+            if (data.referenceObject !== null) {
+                this.updateReferenceObject(data.referenceObject.width, data.referenceObject.length, data.referenceObject.height);
+                this.refObjDim.imported(data.referenceObject.width, data.referenceObject.length, data.referenceObject.height);
+            }
+
+            if (data.result && data.result.length > 0) {
+                this.result = data.result;
+            }
+            this.updateCalculateMarkerStatus();
+            this.updateAllStatus();
+
+            console.log("Import successful");
+        } catch (err) {
+            alert("Failed to import: file is corrupted or not a valid APTracker export.");
+            console.error(err);
+        } finally {
+            this.isImporting = false;
+        }
     }
 
     // Helpers
