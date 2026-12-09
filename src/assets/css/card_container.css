@@ -144,6 +144,11 @@
     font-size: var(--text-s);
     cursor: pointer;
     gap: 5px;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.button-cluster button:not(.locked):hover {
+    background-color: var(--border-color);
 }
 
 .button-cluster button img {
@@ -159,6 +164,10 @@
 
 .button-cluster button.done {
     border-color: var(--success-color);
+}
+
+.button-cluster button.inprogress {
+    border-color: var(--warning-color);
 }
 
 .button-cluster #calculate {

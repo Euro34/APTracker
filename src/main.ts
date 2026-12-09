@@ -50,6 +50,8 @@ class APTracker {
     public referenceMarker = new ReferenceMarker(this.states);
     public targetMarker = new TargetMarker(this.states);
     public result: (Point3D | null)[] = [];
+    // True when inputs changed after the current result was computed/imported
+    private isResultStale = false;
 
     // Persistent, DOM-attached file input for importing. A detached input created per click
     // can be garbage-collected while the file dialog is open, so change never fires.
@@ -67,6 +69,7 @@ class APTracker {
         document.getElementById("export")!.addEventListener("click", () => this.exportData());
         document.getElementById("import")!.addEventListener("click", () => this.importData());
         document.getElementById("calculate")!.addEventListener("click", () => this.calculateTriangulation());
+        document.getElementById("table")!.addEventListener("click", () => this.viewTable());
 
         // DEBUG PURPOSE
         document.getElementById("setting")!.addEventListener("click", () => this.output());
@@ -95,6 +98,7 @@ class APTracker {
     }
 
     private updateUploadStatus() {
+        this.markResultStale();
         if (this.states[0].hasVideo && this.states[1].hasVideo) {
             updateStatus("Upload", "done");
         } else if (this.states[0].hasVideo || this.states[1].hasVideo) {
@@ -105,6 +109,7 @@ class APTracker {
     }
 
     private updateSyncStatus() {
+        this.markResultStale();
         if (this.states[0].hasTimestamps && this.states[1].hasTimestamps) {
             if (Math.abs(this.states[0].duration - this.states[1].duration) <= 0.05) {
                 updateStatus("Sync", "done");
@@ -137,9 +142,11 @@ class APTracker {
         }
 
         this.referenceMarker.updateBoxDimensions(width, length, height);
+        this.markResultStale();
     }
 
     private updateRefMarkerStatus() {
+        this.markResultStale();
         let markedCount = [0, 0];
         this.states.forEach((state, index) => {
             state.referenceMarks.forEach((corner) => {
@@ -157,6 +164,7 @@ class APTracker {
     }
 
     private updateTargetMarkerStatus() {
+        this.markResultStale();
         let markedFound = [false, false];
         this.states.forEach((state, index) => {
             for (const mark of state.targetMarks.slice(state.startFrame, state.endFrame + 1)) {
@@ -180,17 +188,30 @@ class APTracker {
         const calculateButton = document.getElementById("calculate");
         const viewTableButton = document.getElementById("table");
         const visualizeButton = document.getElementById("visualize");
-        if (this.result.length > 0) {
-            updateStatus("Calculate", "done");
-            calculateButton?.classList.add("done");
-            viewTableButton?.classList.remove("locked");
-            visualizeButton?.classList.remove("locked");
-        } else {
-            updateStatus("Calculate", "");
-            calculateButton?.classList.remove("done");
-            viewTableButton?.classList.add("locked");
-            visualizeButton?.classList.add("locked");
+        const hasResult = this.result.length > 0;
+
+        let status = ""
+        if (hasResult) {
+            if (this.isResultStale) {
+                status = "inprogress";
+            } else {
+                status = "done";
+            }
         }
+        updateStatus("Calculate", status);
+
+        calculateButton?.classList.remove("inprogress", "done");
+        if (status) calculateButton?.classList.add(status);
+        // A stale result is still viewable, so only lock when there is no result at all
+        viewTableButton?.classList.toggle("locked", !hasResult);
+        visualizeButton?.classList.toggle("locked", !hasResult);
+    }
+
+    // Call whenever an input changes: an existing result no longer matches the inputs
+    private markResultStale() {
+        if (this.isImporting || this.result.length === 0 || this.isResultStale) return;
+        this.isResultStale = true;
+        this.updateCalculateMarkerStatus();
     }
 
     private async exportData(): Promise<void> {
@@ -270,6 +291,7 @@ class APTracker {
             this.upload.clear();
             this.states.forEach((state) => state.reset());
             this.result = [];
+            this.isResultStale = false;
             this.updateCalculateMarkerStatus();
 
             // Restore video files into states
@@ -311,6 +333,7 @@ class APTracker {
             if (data.result && data.result.length > 0) {
                 this.result = data.result;
             }
+            this.isResultStale = false;
             this.updateCalculateMarkerStatus();
             this.updateAllStatus();
 
@@ -352,9 +375,15 @@ class APTracker {
         });
     }
 
+    // Button Cluster
     private calculateTriangulation() {
         this.result = triangulateAll(this.states, this.referenceObject!);
+        this.isResultStale = false;
         this.updateCalculateMarkerStatus();
+    }
+
+    private viewTable() {
+
     }
 }
 
