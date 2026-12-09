@@ -11,6 +11,7 @@ export function updateStatus(Id: string, status: string) {
         }
     });
     updateProgressBar();
+    updateCalculateButton();
 }
 
 function updateProgressBar() {
@@ -35,6 +36,22 @@ function updateProgressBar() {
 
     progressText.textContent = `${completedSteps}/${totalSteps}`;
     progressBar.style.setProperty("--level", `${progress}%`);
+}
+
+function updateCalculateButton() {
+    const calculateButton = document.getElementById("calculate");
+    if (!calculateButton) {
+        console.error("Calculate button not found.");
+        return;
+    }
+    
+    const totalSteps = document.querySelectorAll(".workflow .step").length;
+    const completedSteps = document.querySelectorAll(".workflow .step.done").length;
+    if (completedSteps >= totalSteps-1) {
+        calculateButton.classList.remove("locked");
+    } else {
+        calculateButton.classList.add("locked");
+    }
 }
 
 // Initialize progress bar on page load

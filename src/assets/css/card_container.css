@@ -157,7 +157,11 @@
     cursor: not-allowed;
 }
 
-.button-cluster #visualize {
+.button-cluster button.done {
+    border-color: var(--success-color);
+}
+
+.button-cluster #calculate {
     grid-column: 1 / -1;
 }
 

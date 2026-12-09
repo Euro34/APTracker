@@ -1,13 +1,15 @@
 import { ReferenceObject } from "./core/ReferenceObject";
-import { Point2D } from "./core/Types";
+import { Point2D, Point3D } from "./core/Types";
 import { VideoState } from "./core/VideoState";
 
+import { dateFormat } from "./Module/helper";
 import { updateStatus } from "./Module/workflow";
 import { Upload } from "./Module/upload";
 import { SyncEditor } from "./Module/sync";
 import { ReferenceObjectDimension } from "./Module/reference_object_dimension";
 import { ReferenceMarker } from "./Module/reference_marker";
 import { TargetMarker } from "./Module/target_marker";
+import { triangulateAll } from "./core/Triangulation";
 
 const version = 1;
 
@@ -29,12 +31,13 @@ interface ExportedState {
 }
 
 interface APTrackerExport {
-	version: 1;
+	version: number;
 	exportedAt: string;
 	hasVideoData: boolean;
 	videos: ExportedVideo[];
 	states: ExportedState[];
 	referenceObject: ReferenceObject | null;
+    result: (Point3D | null)[];
 }
 
 class APTracker {
@@ -46,10 +49,12 @@ class APTracker {
     public refObjDim = new ReferenceObjectDimension();
     public referenceMarker = new ReferenceMarker(this.states);
     public targetMarker = new TargetMarker(this.states);
+    public result: (Point3D | null)[] = [];
 
     constructor() {
         document.getElementById("export")!.addEventListener("click", () => this.exportData());
         document.getElementById("import")!.addEventListener("click", () => this.importData());
+        document.getElementById("calculate")!.addEventListener("click", () => this.calculateTriangulation());
 
         // DEBUG PURPOSE
         document.getElementById("setting")!.addEventListener("click", () => this.output());
@@ -75,6 +80,8 @@ class APTracker {
         this.states.forEach((state, idx) => {
             console.log((idx+1) + "\n" + state.toString());
         })
+
+        console.log(this.result);
     }
 
     private updateUploadStatus() {
@@ -159,6 +166,23 @@ class APTracker {
         }
     }
 
+    private updateCalculateMarkerStatus() {
+        const calculateButton = document.getElementById("calculate");
+        const viewTableButton = document.getElementById("table");
+        const visualizeButton = document.getElementById("visualize");
+        if (this.result.length > 0) {
+            updateStatus("Calculate", "done");
+            calculateButton?.classList.add("done");
+            viewTableButton?.classList.remove("locked");
+            visualizeButton?.classList.remove("locked");
+        } else {
+            updateStatus("Calculate", "");
+            calculateButton?.classList.remove("done");
+            viewTableButton?.classList.add("locked");
+            visualizeButton?.classList.add("locked");
+        }
+    }
+
     private async exportData(): Promise<void> {
         const videos: ExportedVideo[] = await Promise.all(
             this.states.map(async (state) => {
@@ -177,7 +201,7 @@ class APTracker {
         const hasVideoData = videos.every((v) => v.dataUrl !== undefined);
 
         const payload: APTrackerExport = {
-            version: 1,
+            version: version,
             exportedAt: new Date().toISOString(),
             hasVideoData,
             videos,
@@ -191,13 +215,14 @@ class APTracker {
                 targetMarks: s.targetMarks,
             })),
             referenceObject: this.referenceObject,
+            result: this.result,
         };
 
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `APTracker_${Date.now()}.json`;
+        a.download = `APTracker_${dateFormat(new Date(), "YYYY-MM-DD_HH-mm-ss")}.json`;
         a.click();
         URL.revokeObjectURL(url);
 
@@ -263,6 +288,10 @@ class APTracker {
                     this.refObjDim.imported(data.referenceObject.width, data.referenceObject.length, data.referenceObject.height);
                 }
 
+                if (data.result && data.result.length > 0) {
+                    this.result = data.result;
+                }
+
                 console.log("Import successful");
             } catch (err) {
                 alert("Failed to import: file is corrupted or not a valid APTracker export.");
@@ -299,6 +328,11 @@ class APTracker {
             type: mime,
             lastModified: meta.lastModified,
         });
+    }
+
+    private calculateTriangulation() {
+        this.result = triangulateAll(this.states, this.referenceObject!);
+        this.updateCalculateMarkerStatus();
     }
 }
 

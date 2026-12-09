@@ -59,18 +59,16 @@
     gap: 10px;
 }
 
-.about-me .progress-label {
-    flex-shrink: 0;
-    width: 38px;
-    font-size: var(--text-xxs);
-    text-align: right;
-    opacity: 0.7;
+.workflow .progress-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .progress .progress-bar {
     overflow: hidden;
-    flex: 1;
     height: 10px;
+    width: 100%;
     border-radius: 100px;
     background-color: rgba(255, 255, 255, 0.15);
 }

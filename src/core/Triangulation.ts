@@ -26,12 +26,12 @@ function triangulate(p1: Point2D, p2: Point2D, PM1: Matrix, PM2: Matrix): Point3
 
 // Returns interpolated Point2D at time t, given sorted marked frames.
 // Returns null if the two surrounding marks are farther apart than maxGapMs.
-function interpolatePoint(marks: (Point2D | null)[], timestamps: number[], startFrame: number,t: number, maxGapMs: number): Point2D | null {
+function interpolatedPoint(marks: (Point2D | null)[], timestamps: number[], startFrame: number, t: number, maxGapMs: number): Point2D | null {
 	// Build list of (time, point) for non-null marks only
 	const keyed: { t: number; p: Point2D }[] = [];
 	for (let i = 0; i < marks.length; i++) {
 		if (marks[i] !== null) {
-			keyed.push({ t: timestamps[i] - startFrame, p: marks[i]! });
+			keyed.push({ t: timestamps[i] - timestamps[startFrame], p: marks[i]! });
 		}
 	}
 
@@ -47,14 +47,16 @@ function interpolatePoint(marks: (Point2D | null)[], timestamps: number[], start
 		}
 	}
 
-	// Exact match or out of range
+	// Out of range
 	if (lo === -1) {
-		const first = keyed[0];
-		const last = keyed[keyed.length - 1];
-		if (Math.abs(t - first.t) < 1e-9) return first.p;
-		if (Math.abs(t - last.t) < 1e-9) return last.p;
-		return null; // t is outside the marked range entirely
+		return null;
 	}
+
+	// Exact match
+	const first = keyed[0];
+	const last = keyed[keyed.length - 1];
+	if (Math.abs(t - first.t) < 1e-3) return first.p;
+	if (Math.abs(t - last.t) < 1e-3) return last.p;
 
 	const dt = keyed[hi].t - keyed[lo].t;
 	if (dt > maxGapMs) return null; // gap too large
@@ -82,18 +84,23 @@ export function triangulateAll(videoStates: [VideoState, VideoState], referenceO
 	const results: (Point3D | null)[] = [];
 
 	for (let i = 0; i < master.targetMarks.length; i++) {
-		const t = master.frameTimestamps[i] - master.startFrame;
-
-		const p1 = interpolatePoint(s1.targetMarks, s1.frameTimestamps, s1.startFrame, t, maxGapMs);
-		const p2 = interpolatePoint(s2.targetMarks, s2.frameTimestamps, s2.startFrame, t, maxGapMs);
-
-		if (p1 === null || p2 === null) {
+		if (i < master.startFrame || i > master.endFrame) {
 			results.push(null);
 			continue;
 		}
+		const t = master.timeAtFrame(i) - master.timeAtFrame(master.startFrame);
 
-		results.push(triangulate(p1, p2, PM1, PM2));
+		const p1 = interpolatedPoint(s1.targetMarks, s1.frameTimestamps, s1.startFrame, t, maxGapMs);
+		const p2 = interpolatedPoint(s2.targetMarks, s2.frameTimestamps, s2.startFrame, t, maxGapMs);
+
+		if (p1 !== null && p2 !== null) {
+			results.push(triangulate(p1, p2, PM1, PM2));
+		} else {
+			results.push(null);
+		}
 	}
+
+	console.log(`Non-null triangulated points: ${results.filter(p => p !== null).length} / ${results.length}`);
 
 	return results;
 }
