@@ -346,13 +346,16 @@
     </div>
     <div class="SyncEditor" id="SyncEditor">
         <div class="toolbar">
-            <div class="toolbar-left">
-                <img id="logo" src="AP_Logo.svg" alt="AP Tracker Logo">
-                <h1>Sync Editor</h1>
+            <div class="sidebar-brand">
+                <img class="brand-logo" src="AP_Logo.svg" alt="AP Tracker Logo">
+                <div class="brand-text">
+                    <span class="brand-app">AP Tracker</span>
+                    <h1 class="brand-title">Sync Editor</h1>
+                </div>
             </div>
-            <div class="toolbar-right">
-                <button id="close-sync-editor"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
-                <button id="info"><img id="info-icon" src="src/assets/glyph/info.svg" alt="Info"></button>
+            <div class="editor-actions">
+                <button id="info-sync-editor" title="Information"><img src="src/assets/glyph/info.svg" alt="Info"></button>
+                <button id="close-sync-editor" class="close" title="Close"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
             </div>
         </div>
         <div class="content">
@@ -459,18 +462,20 @@
         </div>
     </div>
     <div class="ReferenceMarker" id="ReferenceMarker">
-        <div class="toolbar">
-            <div class="toolbar-left">
-                <img id="logo" src="AP_Logo.svg" alt="AP Tracker Logo">
-                <h1>Reference Object Marker</h1>
-            </div>
-            <div class="toolbar-right">
-                <button id="close-referenceMarker"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
-                <button id="info"><img id="info-icon" src="src/assets/glyph/info.svg" alt="Info"></button>
-            </div>
+        <div class="editor-actions">
+            <button id="info-referenceMarker" title="Information"><img src="src/assets/glyph/info.svg" alt="Info"></button>
+            <button id="close-referenceMarker" class="close" title="Close"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
         </div>
         <div class="content">
             <div class="sidebar" id="referenceMarker-sidebar">
+                <div class="sidebar-brand">
+                    <img class="brand-logo" src="AP_Logo.svg" alt="AP Tracker Logo">
+                    <div class="brand-text">
+                        <span class="brand-app">AP Tracker</span>
+                        <h1 class="brand-title">Reference Object Marker</h1>
+                    </div>
+                </div>
+
                 <div class="ref-3d-widget" id="ref-3d-widget"></div>
 
                 <div class="corner-selector" id="corner-selector">
@@ -509,18 +514,19 @@
         </div>
     </div>
     <div class="TargetMarker" id="TargetMarker">
-        <div class="toolbar">
-            <div class="toolbar-left">
-                <img id="logo" src="AP_Logo.svg" alt="AP Tracker Logo">
-                <h1>Target Marker</h1>
-            </div>
-            <div class="toolbar-right">
-                <button id="close-targetMarker"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
-                <button id="info"><img id="info-icon" src="src/assets/glyph/info.svg" alt="Info"></button>
-            </div>
+        <div class="editor-actions">
+            <button id="info-targetMarker" title="Information"><img src="src/assets/glyph/info.svg" alt="Info"></button>
+            <button id="close-targetMarker" class="close" title="Close"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
         </div>
         <div class="content">
             <div class="sidebar">
+                <div class="sidebar-brand">
+                    <img class="brand-logo" src="AP_Logo.svg" alt="AP Tracker Logo">
+                    <div class="brand-text">
+                        <span class="brand-app">AP Tracker</span>
+                        <h1 class="brand-title">Target Marker</h1>
+                    </div>
+                </div>
                 <div class="autoTrack">
                      <button id="auto-Track">Auto Track</button>
                      <button id="continuously-Track">Continuously Track</button>
@@ -553,6 +559,9 @@
                 <button class="delete" title="Delete Mark"><img src="src/assets/glyph/trash.svg" alt="Delete"></button>
             </div>
         </div>
+    </div>
+    <div class="TableViewer" id="TableViewer">
+
     </div>
 
     <footer>

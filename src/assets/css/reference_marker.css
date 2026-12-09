@@ -71,7 +71,7 @@
     display: none;
 	overflow: hidden;
 	flex: 1;
-    padding-bottom: 50px;
+    padding-bottom: 0;
     background: var(--background1-color);
     inset: 0;
     scrollbar-width: none;
@@ -93,7 +93,7 @@
 	display: flex;
 	overflow-y: auto;
 	flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
 	align-items: center;
 	width: 300px;
 	min-width: 72px;
@@ -155,6 +155,7 @@
 
 /* Video Selector */
 .ReferenceMarker .vid-selector {
+	margin-top: auto;
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	box-sizing: border-box;
