@@ -29,21 +29,18 @@
         <title>AP Tracker</title>
     </head>
     <body>
-        <div class="toolbar">
-            <div class="toolbar-left">
-                <img id="logo" src="AP_Logo.svg" alt="AP Tracker Logo">
-                <h1>AP Tracker</h1>
-            </div>
-            <div class="toolbar-right">
-                <button id="setting" title="Setting"><img id="setting-icon" src="src/assets/glyph/setting.svg" alt="Setting"></button>
-                <button id="export" title="Export"><img id="export-icon" src="src/assets/glyph/export.svg" alt="Export"></button>
-                <button id="import" title="Import"><img id="import-icon" src="src/assets/glyph/import.svg" alt="Import"></button>
-                <button id="info" title="Information"><img id="info-icon" src="src/assets/glyph/info.svg" alt="Info"></button>
-            </div>
+        <div class="floating-toolbar">
+            <button id="setting" title="Setting"><img id="setting-icon" src="src/assets/glyph/setting.svg" alt="Setting"></button>
+            <button id="info" title="Information"><img id="info-icon" src="src/assets/glyph/info.svg" alt="Info"></button>
+            <button id="import" title="Import"><img id="import-icon" src="src/assets/glyph/import.svg" alt="Import"></button>
+            <button id="export" title="Export"><img id="export-icon" src="src/assets/glyph/export.svg" alt="Export"></button>
         </div>
         <div class="main">
             <div class="workflow">
-                <h2 class="workflow-label">Workflow</h2>
+                <div class="header">
+                    <img id="logo" src="AP_Logo.svg" alt="AP Tracker Logo">
+                    <h1>AP Tracker</h1>
+                </div>
                 <div class="step" id="Upload">
                     <div class="step-num">1</div>
                     <div class="step-text">

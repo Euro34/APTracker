@@ -6,30 +6,22 @@
     background-color: var(--background2-color);
 }
 
-.toolbar-left {
+.floating-toolbar {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 20px;
+    padding: 10px;
+    border-radius: 15px;
+    background-color: var(--background2-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    gap: 10px;
 }
 
-#logo {
-    width: 40px;
-    height: 40px;
-}
-
-#app-name {
-    color: var(--text1-color);
-    font-size: var(--text-xl);
-}
-
-.toolbar-right {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    gap: 30px;
-}
-
-.toolbar-right button {
+.floating-toolbar button {
     display: flex;
     align-items: center;
     width: 50px;
@@ -44,17 +36,17 @@
     transition: background-color 0.3s ease;
 }
 
-.toolbar-right button:disabled {
+.floating-toolbar button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     background-color: transparent !important;
 }
 
-.toolbar-right button:hover {
+.floating-toolbar button:hover {
     background-color: var(--background3-color);
 }
 
-.toolbar-right button img{
+.floating-toolbar button img{
     width: 100%;
     height: 100%;
     filter: invert(90%)
