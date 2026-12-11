@@ -17,8 +17,8 @@
 
         <!-- Title -->
         <title>AP Tracker</title>
-      <script type="module" crossorigin src="/APTracker/assets/index-CvCIuPYy.js"></script>
-      <link rel="stylesheet" crossorigin href="/APTracker/assets/index-DWAtn8md.css">
+      <script type="module" crossorigin src="/APTracker/assets/index-BlrGvbz4.js"></script>
+      <link rel="stylesheet" crossorigin href="/APTracker/assets/index-BDQE8Jc6.css">
     </head>
     <body>
         <div class="floating-toolbar">
@@ -317,7 +317,7 @@
                         <div class="button-cluster">
                             <button class="locked" id="calculate">Calculate</button>
                             <button class="locked" id="table"><img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='utf-8'?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Generator:%20SVG%20Repo%20Mixer%20Tools%20--%3e%3csvg%20fill='%23000000'%20width='800px'%20height='800px'%20viewBox='0%200%201920%201920'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M1740%200c99.24%200%20180%2080.76%20180%20180v1560c0%2099.24-80.76%20180-180%20180H180c-99.24%200-180-80.76-180-180V180C0%2080.76%2080.76%200%20180%200h1560Zm-420%201200h480V720h-480v480Zm480%20540v-420h-480v480h420c33%200%2060-27%2060-60ZM720%201200h480V720H720v480Zm0%20600h480v-480H720v480Zm-600-600h480V720H120v480Zm480%20600v-480H120v420c0%2033%2027%2060%2060%2060h420Z'%20fill-rule='evenodd'/%3e%3c/svg%3e" alt="">View Table</button>
-                            <button class="locked" id="visualize"><img src="/APTracker/assets/globe-CYeG1keH.svg" alt="">Visualize</button>
+                            <button class="locked" id="visualize"><img src="/APTracker/assets/globe-CYeG1keH.svg" alt="">3D Visualize</button>
                         </div>
                         <div class="description" id="description">
                             <strong>Current step:</strong> Description of the current step. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec auctor, nisl eget ultricies lacinia, nunc nisl aliquam nisl.
@@ -553,7 +553,102 @@
         </div>
     </div>
     <div class="TableViewer" id="TableViewer">
-
+        <div class="editor-actions">
+            <button id="close-table-viewer" class="close" title="Close"><img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='utf-8'?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Generator:%20SVG%20Repo%20Mixer%20Tools%20--%3e%3csvg%20width='800px'%20height='800px'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M19%205L4.99998%2019M5.00001%205L19%2019'%20stroke='%23000000'%20stroke-width='1.5'%20stroke-linecap='round'%20stroke-linejoin='round'/%3e%3c/svg%3e" alt="Close"></button>
+        </div>
+        <div class="content">
+            <div class="table-panel sidebar">
+                <div class="sidebar-brand">
+                    <img class="brand-logo" src="AP_Logo.svg" alt="AP Tracker Logo">
+                    <div class="brand-text">
+                        <span class="brand-app">AP Tracker</span>
+                        <h1 class="brand-title">Table Viewer</h1>
+                    </div>
+                </div>
+                <div class="table-toolbar">
+                    <p class="table-count" id="table-viewer-count">0 points</p>
+                    <button id="export-csv" title="Export visible rows as CSV"><img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='utf-8'?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Generator:%20SVG%20Repo%20Mixer%20Tools%20--%3e%3csvg%20fill='%23000000'%20width='800px'%20height='800px'%20viewBox='0%200%2024%2024'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M4,20H20a1,1,0,0,1,0,2H4a1,1,0,0,1,0-2ZM12,2a1,1,0,0,0-1,1V14.586L8.707,12.293a1,1,0,1,0-1.414,1.414l4,4a1,1,0,0,0,.325.216.986.986,0,0,0,.764,0,1,1,0,0,0,.325-.216l4-4a1,1,0,0,0-1.414-1.414L13,14.586V3A1,1,0,0,0,12,2Z'/%3e%3c/svg%3e" alt="">Download CSV</button>
+                </div>
+                <div class="table-scroll">
+                    <table id="result-table">
+                        <thead>
+                            <tr>
+                                <th>t (s)</th>
+                                <th>x</th>
+                                <th>y</th>
+                                <th>z</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="plot-panel">
+                <div class="plot-controls">
+                    <label class="plot-select">
+                        <span>X axis</span>
+                        <select id="plot-x-axis">
+                            <option value="t" selected>t</option>
+                            <option value="x">x</option>
+                            <option value="y">y</option>
+                            <option value="z">z</option>
+                        </select>
+                    </label>
+                    <label class="plot-select">
+                        <span>Y axis</span>
+                        <select id="plot-y-axis">
+                            <option value="t">t</option>
+                            <option value="x" selected>x</option>
+                            <option value="y">y</option>
+                            <option value="z">z</option>
+                        </select>
+                    </label>
+                    <label class="plot-select">
+                        <span>Trendline</span>
+                        <select id="trend-type">
+                            <option value="none" selected>None</option>
+                            <option value="linear">Linear</option>
+                            <option value="polynomial">Polynomial</option>
+                            <option value="exponential">Exponential</option>
+                            <option value="logarithmic">Logarithmic</option>
+                            <option value="power">Power</option>
+                        </select>
+                    </label>
+                    <label class="plot-select is-hidden" id="trend-order-group">
+                        <span>Order</span>
+                        <select id="trend-order">
+                            <option value="2" selected>2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                        </select>
+                    </label>
+                    <div class="plot-select is-hidden" id="trend-pos-group">
+                        <span>Equation</span>
+                        <div class="pos-picker" id="trend-pos-picker">
+                            <button data-v="top" data-h="left" title="Top left" class="active"></button>
+                            <button data-v="top" data-h="center" title="Top center"></button>
+                            <button data-v="top" data-h="right" title="Top right"></button>
+                            <button data-v="middle" data-h="left" title="Middle left"></button>
+                            <button data-v="middle" data-h="center" title="Middle center"></button>
+                            <button data-v="middle" data-h="right" title="Middle right"></button>
+                            <button data-v="bottom" data-h="left" title="Bottom left"></button>
+                            <button data-v="bottom" data-h="center" title="Bottom center"></button>
+                            <button data-v="bottom" data-h="right" title="Bottom right"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="plot-area" id="plot-area">
+                    <canvas id="result-plot"></canvas>
+                    <div class="empty-plot">No data</div>
+                    <div class="trend-info is-hidden" id="trend-info" data-v="top" data-h="left" title="Click to hide or show the trendline">
+                        <p class="equation"></p>
+                        <p class="r2"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <footer>
