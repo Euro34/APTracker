@@ -39,6 +39,7 @@ interface APTrackerExport {
 	states: ExportedState[];
 	referenceObject: ReferenceObject | null;
     result: (Point3D | null)[];
+    isResultStale?: boolean;
 }
 
 class APTracker {
@@ -249,6 +250,7 @@ class APTracker {
             })),
             referenceObject: this.referenceObject,
             result: this.result,
+            isResultStale: this.isResultStale,
         };
 
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -334,7 +336,9 @@ class APTracker {
             if (data.result && data.result.length > 0) {
                 this.result = data.result;
             }
-            this.isResultStale = false;
+
+            // Stale result
+            this.isResultStale = this.result.length > 0 && data.isResultStale === true;
             this.updateCalculateMarkerStatus();
             this.updateAllStatus();
 
@@ -396,4 +400,5 @@ class APTracker {
 
 
 export let apTracker = new APTracker();
-// Warning info: Play Both don't sync on Safari
+// Warning: Play Both don't sync on Safari
+// Future feat: position error estimation (from interpolation and triangulation discrepancy)
