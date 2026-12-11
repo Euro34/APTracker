@@ -68,15 +68,29 @@ function interpolatedPoint(marks: (Point2D | null)[], timestamps: number[], star
 	);
 }
 
+// The lower-fps camera drives the result: one result entry per master frame
+function pickMaster(videoStates: [VideoState, VideoState]): { master: VideoState; fps1: number; fps2: number } {
+	const [s1, s2] = videoStates;
+	const fps1 = s1.frameTimestamps.length / (s1.frameTimestamps[s1.frameTimestamps.length - 1] - s1.frameTimestamps[0]);
+	const fps2 = s2.frameTimestamps.length / (s2.frameTimestamps[s2.frameTimestamps.length - 1] - s2.frameTimestamps[0]);
+	return { master: fps1 <= fps2 ? s1 : s2, fps1, fps2 };
+}
+
+// Time (relative to the trimmed start) of each entry of triangulateAll's result
+export function resultTimes(videoStates: [VideoState, VideoState]): number[] {
+	const { master } = pickMaster(videoStates);
+	if (!master.hasTimestamps) return [];
+	const start = master.timeAtFrame(master.startFrame);
+	return master.frameTimestamps.map((time) => time - start);
+}
+
 export function triangulateAll(videoStates: [VideoState, VideoState], referenceObject: ReferenceObject): (Point3D | null)[] {
 	const [s1, s2] = videoStates;
 
 	const PM1 = referenceObject.calculateProjectionMatrix(s1.referenceMarks);
 	const PM2 = referenceObject.calculateProjectionMatrix(s2.referenceMarks);
 
-	const fps1 = s1.frameTimestamps.length / (s1.frameTimestamps[s1.frameTimestamps.length - 1] - s1.frameTimestamps[0]);
-	const fps2 = s2.frameTimestamps.length / (s2.frameTimestamps[s2.frameTimestamps.length - 1] - s2.frameTimestamps[0]);
-	const master = fps1 <= fps2 ? s1 : s2;
+	const { master, fps1, fps2 } = pickMaster(videoStates);
 
 	const slowInterval = 1000 / Math.min(fps1, fps2);
 	const maxGapMs = slowInterval * 1.5;

@@ -9,7 +9,8 @@ import { SyncEditor } from "./Module/sync";
 import { ReferenceObjectDimension } from "./Module/reference_object_dimension";
 import { ReferenceMarker } from "./Module/reference_marker";
 import { TargetMarker } from "./Module/target_marker";
-import { triangulateAll } from "./core/Triangulation";
+import { triangulateAll, resultTimes } from "./core/Triangulation";
+import { TableViewer } from "./Module/table_viewer";
 
 const version = 1;
 
@@ -49,6 +50,7 @@ class APTracker {
     public refObjDim = new ReferenceObjectDimension();
     public referenceMarker = new ReferenceMarker(this.states);
     public targetMarker = new TargetMarker(this.states);
+    public tableViewer = new TableViewer();
     public result: (Point3D | null)[] = [];
     // True when inputs changed after the current result was computed/imported
     private isResultStale = false;
@@ -283,8 +285,7 @@ class APTracker {
             const data: APTrackerExport = JSON.parse(text);
 
             if (data.version !== version) {
-                alert("Incompatible export file version.");
-                return;
+                alert("Incompatible export file version. Result may be incomplete or incorrect.");
             }
 
             // Start from a clean slate so the import replaces, not merges into, the current session
@@ -383,10 +384,16 @@ class APTracker {
     }
 
     private viewTable() {
-
+        if (this.result.length === 0) return;
+        const times = resultTimes(this.states);
+        const rows = this.result.flatMap((p, i) =>
+            p ? [{ t: times[i] ?? NaN, x: p.x, y: p.y, z: p.z }] : []
+        );
+        // Passing the result array lets the viewer keep hidden rows until the result changes
+        this.tableViewer.open(rows, this.result);
     }
 }
 
 
 export let apTracker = new APTracker();
-// Add info: Play Both don't sync on Safari
+// Warning info: Play Both don't sync on Safari

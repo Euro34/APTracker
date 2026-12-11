@@ -1,0 +1,303 @@
+/* Table Viewer */
+.TableViewer {
+    position: fixed;
+    z-index: 100;
+    display: none;
+    overflow: hidden;
+    background: var(--background1-color);
+    inset: 0;
+}
+
+.TableViewer.active {
+    display: block;
+}
+
+.TableViewer .content {
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+}
+
+/* Table panel (left) */
+.TableViewer .table-panel {
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 420px;
+    padding: 20px 10px;
+    border-right: 1px solid var(--border-color);
+    background-color: var(--background3-color);
+    gap: 10px;
+}
+
+.TableViewer .table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 6px;
+    gap: 10px;
+}
+
+.TableViewer .table-count {
+    font-size: var(--text-xxs);
+}
+
+.TableViewer #export-csv {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--background3-color);
+    font-size: var(--text-xxs);
+    cursor: pointer;
+    transition: background-color 0.15s;
+    gap: 6px;
+}
+
+.TableViewer #export-csv:hover {
+    background-color: var(--border-color);
+}
+
+.TableViewer #export-csv img {
+    width: 14px;
+    height: 14px;
+    filter: invert(90%);
+}
+
+.TableViewer .is-hidden {
+    display: none !important;
+}
+
+.TableViewer .table-scroll {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.TableViewer table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-xxs);
+    font-variant-numeric: tabular-nums;
+}
+
+.TableViewer thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--background3-color);
+    color: var(--text2-color);
+    font-size: var(--text-xxxs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-align: right;
+    text-transform: uppercase;
+}
+
+.TableViewer tbody td {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: right;
+}
+
+.TableViewer tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.TableViewer tbody tr {
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.TableViewer tbody tr:hover td,
+.TableViewer tbody tr.hovered td {
+    background-color: var(--background2-color);
+}
+
+/* Rows clicked to hide them from the plot */
+.TableViewer tbody tr.hidden-row {
+    opacity: 0.35;
+}
+
+.TableViewer tbody tr.hidden-row td {
+    text-decoration: line-through;
+}
+
+/* Plot panel (right) */
+.TableViewer .plot-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: 20px;
+    gap: 15px;
+}
+
+.TableViewer .plot-controls {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    /* leave room for the floating close button */
+    padding-right: 80px;
+    gap: 15px;
+}
+
+.TableViewer .plot-select {
+    display: flex;
+    align-items: center;
+    color: var(--text2-color);
+    font-size: var(--text-xxs);
+    gap: 8px;
+}
+
+.TableViewer .plot-select span {
+    color: var(--text2-color);
+}
+
+.TableViewer .plot-select select {
+    min-width: 70px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--background3-color);
+    font-size: var(--text-xxs);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.TableViewer .plot-select select:hover {
+    background-color: var(--border-color);
+}
+
+.TableViewer .plot-select select:focus {
+    border-color: var(--accent1-color);
+    outline: none;
+}
+
+.TableViewer .plot-area {
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    background-color: var(--background3-color);
+}
+
+.TableViewer .plot-area canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.TableViewer .empty-plot {
+    position: absolute;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    color: var(--text2-color);
+    font-size: var(--text-xxs);
+    pointer-events: none;
+    inset: 0;
+}
+
+.TableViewer .plot-area.empty .empty-plot {
+    display: flex;
+}
+
+/* Trendline equation + R² */
+.TableViewer .trend-info {
+    --tx: 0;
+    --ty: 0;
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--warning-color);
+    border-radius: 8px;
+    background-color: rgb(32 32 32 / 0.85);
+    cursor: pointer;
+    transform: translate(var(--tx), var(--ty));
+    transition: opacity 0.15s, background-color 0.15s;
+    user-select: none;
+    gap: 2px;
+}
+
+.TableViewer .trend-info:hover {
+    background-color: rgb(44 44 44 / 0.95);
+}
+
+/* Anchors sit inside the plot region (canvas margins: top 20, right 25, bottom 50, left 70) */
+.TableViewer .trend-info[data-v="top"] { top: 30px; }
+.TableViewer .trend-info[data-v="middle"] { top: calc(20px + (100% - 70px) / 2); --ty: -50%; }
+.TableViewer .trend-info[data-v="bottom"] { bottom: 60px; }
+.TableViewer .trend-info[data-h="left"] { left: 80px; }
+.TableViewer .trend-info[data-h="center"] { left: calc(70px + (100% - 95px) / 2); --tx: -50%; }
+.TableViewer .trend-info[data-h="right"] { right: 35px; }
+
+/* Trendline hidden from the graph: same crossed-out look as hidden table rows */
+.TableViewer .trend-info.trend-off {
+    opacity: 0.35;
+}
+
+.TableViewer .trend-info.trend-off p {
+    text-decoration: line-through;
+}
+
+/* 3x3 position picker */
+.TableViewer .pos-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 10px);
+    padding: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--background3-color);
+    gap: 3px;
+}
+
+.TableViewer .pos-picker button {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 1px solid var(--accent1-color);
+    border-radius: 2px;
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.TableViewer .pos-picker button:hover {
+    background-color: var(--border-color);
+}
+
+.TableViewer .pos-picker button.active {
+    border-color: var(--warning-color);
+    background-color: var(--warning-color);
+}
+
+.TableViewer .trend-info .equation {
+    color: var(--text1-color);
+    font-size: var(--text-xxs);
+    font-variant-numeric: tabular-nums;
+}
+
+.TableViewer .trend-info .r2 {
+    font-size: var(--text-xxxs);
+}
+
+.TableViewer .trend-info .r2:empty {
+    display: none;
+}
