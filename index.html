@@ -17,8 +17,8 @@
 
         <!-- Title -->
         <title>AP Tracker</title>
-      <script type="module" crossorigin src="/APTracker/assets/index-Whzx0CGZ.js"></script>
-      <link rel="stylesheet" crossorigin href="/APTracker/assets/index-BZDWZl4W.css">
+      <script type="module" crossorigin src="/APTracker/assets/index-CYM41yoB.js"></script>
+      <link rel="stylesheet" crossorigin href="/APTracker/assets/index-CeTr4k2y.css">
     </head>
     <body>
         <div class="floating-toolbar">
@@ -698,6 +698,11 @@
                         <button id="viz-fit" title="Fit (F)">Fit</button>
                         <button class="viz-toggle" id="viz-follow" title="Keep the orbit centre on the target"><span class="dot"></span>Follow target</button>
                     </div>
+                    <label class="viz-field viz-fov" title="Vertical field of view of the free camera. Camera A/B views use the real camera's lens">
+                        <span>FOV</span>
+                        <input type="range" id="viz-fov" min="30" max="120" step="1" value="45">
+                        <span class="viz-fov-value" id="viz-fov-value">45°</span>
+                    </label>
                 </div>
             </div>
         </div>
