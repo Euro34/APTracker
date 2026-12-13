@@ -25,8 +25,8 @@ function triangulate(p1: Point2D, p2: Point2D, PM1: Matrix, PM2: Matrix): Point3
 }
 
 // Returns interpolated Point2D at time t, given sorted marked frames.
-// Returns null if the two surrounding marks are farther apart than maxGapMs.
-function interpolatedPoint(marks: (Point2D | null)[], timestamps: number[], startFrame: number, t: number, maxGapMs: number): Point2D | null {
+// Returns null if the two surrounding marks are farther apart than maxGap.
+function interpolatedPoint(marks: (Point2D | null)[], timestamps: number[], startFrame: number, t: number, maxGap: number): Point2D | null {
 	// Build list of (time, point) for non-null marks only
 	const keyed: { t: number; p: Point2D }[] = [];
 	for (let i = 0; i < marks.length; i++) {
@@ -59,7 +59,7 @@ function interpolatedPoint(marks: (Point2D | null)[], timestamps: number[], star
 	if (Math.abs(t - last.t) < 1e-3) return last.p;
 
 	const dt = keyed[hi].t - keyed[lo].t;
-	if (dt > maxGapMs) return null; // gap too large
+	if (dt > maxGap) return null; // gap too large
 
 	const alpha = (t - keyed[lo].t) / dt;
 	return new Point2D(
@@ -84,6 +84,12 @@ export function resultTimes(videoStates: [VideoState, VideoState]): number[] {
 	return master.frameTimestamps.map((time) => time - start);
 }
 
+// Trimmed frame range of the master camera: the entries of triangulateAll's result that can hold a point
+export function resultRange(videoStates: [VideoState, VideoState]): { startFrame: number; endFrame: number } {
+	const { master } = pickMaster(videoStates);
+	return { startFrame: master.startFrame, endFrame: master.endFrame };
+}
+
 export function triangulateAll(videoStates: [VideoState, VideoState], referenceObject: ReferenceObject): (Point3D | null)[] {
 	const [s1, s2] = videoStates;
 
@@ -92,8 +98,8 @@ export function triangulateAll(videoStates: [VideoState, VideoState], referenceO
 
 	const { master, fps1, fps2 } = pickMaster(videoStates);
 
-	const slowInterval = 1000 / Math.min(fps1, fps2);
-	const maxGapMs = slowInterval * 1.5;
+	const slowInterval = 1 / Math.min(fps1, fps2);
+	const maxGap = slowInterval * 1.5;
 
 	const results: (Point3D | null)[] = [];
 
@@ -104,8 +110,8 @@ export function triangulateAll(videoStates: [VideoState, VideoState], referenceO
 		}
 		const t = master.timeAtFrame(i) - master.timeAtFrame(master.startFrame);
 
-		const p1 = interpolatedPoint(s1.targetMarks, s1.frameTimestamps, s1.startFrame, t, maxGapMs);
-		const p2 = interpolatedPoint(s2.targetMarks, s2.frameTimestamps, s2.startFrame, t, maxGapMs);
+		const p1 = interpolatedPoint(s1.targetMarks, s1.frameTimestamps, s1.startFrame, t, maxGap);
+		const p2 = interpolatedPoint(s2.targetMarks, s2.frameTimestamps, s2.startFrame, t, maxGap);
 
 		if (p1 !== null && p2 !== null) {
 			results.push(triangulate(p1, p2, PM1, PM2));

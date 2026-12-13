@@ -1,0 +1,395 @@
+/* 3D Visualizer: full-bleed canvas with floating panels */
+.Visualizer3D {
+    --viz-panel-bg: rgb(32 32 32 / 0.82);
+
+    position: fixed;
+    z-index: 100;
+    display: none;
+    overflow: hidden;
+    background: var(--background1-color);
+    inset: 0;
+    user-select: none;
+}
+
+.Visualizer3D.active {
+    display: block;
+}
+
+.Visualizer3D .viz-viewport {
+    position: absolute;
+    inset: 0;
+}
+
+.Visualizer3D .viz-viewport canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+/* Shared floating surface */
+.Visualizer3D .viz-panel,
+.Visualizer3D .viz-hud,
+.Visualizer3D .viz-chip,
+.Visualizer3D .viz-player {
+    border: 1px solid var(--border-color);
+    background-color: var(--viz-panel-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+
+/* Layers panel */
+.Visualizer3D .viz-panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 20;
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    width: 260px;
+    max-height: calc(100% - 130px);
+    padding: 14px 10px;
+    border-radius: 15px;
+    gap: 10px;
+}
+
+.Visualizer3D .viz-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    gap: 8px;
+}
+
+.Visualizer3D .viz-collapse {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: transparent;
+    font-size: var(--text-s);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.Visualizer3D .viz-collapse:hover {
+    background-color: var(--border-color);
+}
+
+.Visualizer3D .viz-panel-body {
+    display: flex;
+    overflow-y: auto;
+    flex-direction: column;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+    gap: 16px;
+}
+
+.Visualizer3D .viz-panel.collapsed {
+    width: auto;
+}
+
+.Visualizer3D .viz-panel.collapsed .viz-panel-body,
+.Visualizer3D .viz-panel.collapsed .brand-text {
+    display: none;
+}
+
+.Visualizer3D .viz-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.Visualizer3D .viz-section-title {
+    padding: 0 4px;
+    color: var(--text2-color);
+    font-size: var(--text-xxxs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.Visualizer3D .viz-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.Visualizer3D .viz-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: transparent;
+    color: var(--text2-color);
+    font-size: var(--text-xxs);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    gap: 10px;
+}
+
+.Visualizer3D .viz-toggle:hover {
+    background-color: var(--border-color);
+}
+
+.Visualizer3D .viz-toggle .dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--accent1-color);
+    border-radius: 50%;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.Visualizer3D .viz-toggle.active {
+    border-color: var(--accent1-color);
+    background-color: var(--background2-color);
+    color: var(--text1-color);
+}
+
+.Visualizer3D .viz-toggle.active .dot {
+    border-color: var(--accent2-color);
+    background-color: var(--accent2-color);
+}
+
+.Visualizer3D .viz-field-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+}
+
+.Visualizer3D .viz-field {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 2px 4px;
+    color: var(--text2-color);
+    font-size: var(--text-xxs);
+    gap: 8px;
+}
+
+.Visualizer3D .viz-field > span:first-child {
+    color: var(--text2-color);
+}
+
+.Visualizer3D .viz-field input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--background3-color);
+    font-size: var(--text-xxs);
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s;
+}
+
+.Visualizer3D .viz-field input[type="number"]:focus {
+    border-color: var(--accent1-color);
+    outline: none;
+}
+
+.Visualizer3D .viz-field input[type="color"] {
+    width: 40px;
+    height: 26px;
+    padding: 0 2px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.Visualizer3D .viz-view-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px;
+}
+
+.Visualizer3D #viz-fit {
+    padding: 7px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: transparent;
+    font-size: var(--text-xxs);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.Visualizer3D #viz-fit:hover {
+    background-color: var(--border-color);
+}
+
+/* Status chip (camera view) */
+.Visualizer3D .viz-chip {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    z-index: 20;
+    display: none;
+    padding: 6px 14px;
+    border-color: var(--link-border-color);
+    border-radius: 999px;
+    font-size: var(--text-xxs);
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.Visualizer3D .viz-chip.show {
+    display: block;
+}
+
+/* View cube sits under the info/close buttons */
+.Visualizer3D .viz-view-cube {
+    position: absolute;
+    top: 86px;
+    right: 20px;
+    z-index: 20;
+    width: 120px;
+    height: 120px;
+}
+
+/* HUD */
+.Visualizer3D .viz-hud {
+    position: absolute;
+    right: 20px;
+    bottom: 100px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    min-width: 190px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-variant-numeric: tabular-nums;
+    gap: 3px;
+}
+
+.Visualizer3D .viz-hud .row {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-xxs);
+    gap: 16px;
+}
+
+.Visualizer3D .viz-hud .row span:first-child {
+    color: var(--text2-color);
+}
+
+.Visualizer3D .viz-hud-note {
+    color: var(--warning-color);
+    font-size: var(--text-xxxs);
+}
+
+.Visualizer3D .viz-hud-note:empty {
+    display: none;
+}
+
+/* Player: same pill as the Target Marker player */
+.Visualizer3D .viz-player {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    width: 80%;
+    max-width: 1100px;
+    height: 54px;
+    padding: 0 16px;
+    border-radius: 15px;
+    transform: translateX(-50%);
+    gap: 8px;
+}
+
+.Visualizer3D .viz-player button {
+    width: 42px;
+    padding: 5px 0;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background-color: var(--background3-color);
+    font-size: var(--text-xxs);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.Visualizer3D .viz-player button:hover {
+    background-color: var(--border-color);
+}
+
+.Visualizer3D .viz-track {
+    position: relative;
+    flex: 1;
+    min-width: 60px;
+    height: 22px;
+    margin: 0 10px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.Visualizer3D .viz-track canvas {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    transform: translateY(-50%);
+}
+
+.Visualizer3D .viz-track .playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    border-radius: 2px;
+    background-color: var(--playhead-color);
+    box-shadow: 0 0 6px rgb(0 0 0 / 0.6);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.Visualizer3D .time-frame {
+    width: 110px;
+    text-align: center;
+}
+
+.Visualizer3D .time {
+    font-size: var(--text-xxs);
+    font-variant-numeric: tabular-nums;
+}
+
+.Visualizer3D .frame {
+    color: var(--text2-color);
+    font-size: var(--text-xxxs);
+    font-variant-numeric: tabular-nums;
+}
+
+.Visualizer3D #viz-speed {
+    padding: 5px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background-color: var(--background3-color);
+    font-size: var(--text-xxs);
+    cursor: pointer;
+}
+
+.Visualizer3D #viz-speed:focus {
+    border-color: var(--accent1-color);
+    outline: none;
+}
+
+/* Narrow screens: the panel starts collapsed-looking and the HUD moves up */
+@media (max-width: 800px) {
+    .Visualizer3D .viz-panel { width: 220px; }
+    .Visualizer3D .viz-player { width: calc(100% - 20px); padding: 0 8px; gap: 4px; }
+    .Visualizer3D .viz-player button { width: 32px; }
+    .Visualizer3D .time-frame { width: 80px; }
+}

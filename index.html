@@ -25,6 +25,7 @@
         <link rel="stylesheet" href="src/assets/css/reference_marker.css">
         <link rel="stylesheet" href="src/assets/css/target_marker.css">
         <link rel="stylesheet" href="src/assets/css/table_viewer.css">
+        <link rel="stylesheet" href="src/assets/css/visualizer.css">
 
         <!-- Title -->
         <title>AP Tracker</title>
@@ -657,6 +658,99 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+    <div class="Visualizer3D" id="Visualizer3D">
+        <div class="viz-viewport" id="viz-viewport"></div>
+
+        <!-- Floating layers / settings panel (collapsible) -->
+        <div class="viz-panel" id="viz-panel">
+            <div class="viz-panel-head">
+                <div class="sidebar-brand">
+                    <img class="brand-logo" src="AP_Logo.svg" alt="AP Tracker Logo">
+                    <div class="brand-text">
+                        <span class="brand-app">AP Tracker</span>
+                        <h1 class="brand-title">3D Visualizer</h1>
+                    </div>
+                </div>
+                <button class="viz-collapse" id="viz-collapse" title="Hide panel">‹</button>
+            </div>
+            <div class="viz-panel-body">
+                <div class="viz-section">
+                    <p class="viz-section-title">Layers</p>
+                    <div class="viz-toggles" id="viz-layers">
+                        <button class="viz-toggle active" data-layer="target"><span class="dot"></span>Target</button>
+                        <button class="viz-toggle active" data-layer="reference"><span class="dot"></span>Reference object</button>
+                        <button class="viz-toggle active" data-layer="axes"><span class="dot"></span>Axes</button>
+                        <button class="viz-toggle active" data-layer="grid"><span class="dot"></span>Grid</button>
+                        <button class="viz-toggle active" data-layer="trail"><span class="dot"></span>Trail</button>
+                        <button class="viz-toggle active" data-layer="drop"><span class="dot"></span>Drop line</button>
+                        <button class="viz-toggle active" data-layer="cameras"><span class="dot"></span>Cameras A/B</button>
+                    </div>
+                </div>
+                <div class="viz-section">
+                    <p class="viz-section-title">Target</p>
+                    <button class="viz-toggle active" id="viz-interp" title="Off: show the last known position during gaps"><span class="dot"></span>Interpolate gaps</button>
+                    <div class="viz-field-row">
+                        <label class="viz-field">
+                            <span>Radius</span>
+                            <input type="number" id="viz-radius" min="0" step="any" value="1" title="Ball radius, in the same unit as the reference object">
+                        </label>
+                        <label class="viz-field">
+                            <span>Color</span>
+                            <input type="color" id="viz-color" value="#3bbb8e">
+                        </label>
+                    </div>
+                </div>
+                <div class="viz-section">
+                    <p class="viz-section-title">View</p>
+                    <div class="viz-view-row">
+                        <button id="viz-fit" title="Fit (F)">Fit</button>
+                        <button class="viz-toggle" id="viz-follow" title="Keep the orbit centre on the target"><span class="dot"></span>Follow target</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="viz-chip" id="viz-chip"></div>
+
+        <div class="editor-actions">
+            <button id="info-visualizer" title="Left drag rotate · right drag pan · scroll zoom&#10;Space play/pause · ←/→ frame · [ / ] start/end · , / . speed&#10;F fit · Esc leave camera view"><img src="src/assets/glyph/info.svg" alt="Info"></button>
+            <button id="close-visualizer" class="close" title="Close"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
+        </div>
+        <div class="viz-view-cube" id="viz-view-cube" title="Click a face, edge or corner"></div>
+
+        <div class="viz-hud" id="viz-hud">
+            <div class="row"><span>t</span><span id="viz-hud-t">-</span></div>
+            <div class="row"><span>x</span><span id="viz-hud-x">-</span></div>
+            <div class="row"><span>y</span><span id="viz-hud-y">-</span></div>
+            <div class="row"><span>z</span><span id="viz-hud-z">-</span></div>
+            <div class="row"><span>speed</span><span id="viz-hud-speed">-</span></div>
+            <p class="viz-hud-note" id="viz-hud-note"></p>
+        </div>
+
+        <div class="player viz-player">
+            <button class="to-start" title="Start ([)">⏮&#xFE0E;</button>
+            <button class="back" title="Previous frame (←)">⏴&#xFE0E;</button>
+            <button class="play" title="Play/Pause (Space)">▶&#xFE0E;</button>
+            <button class="forward" title="Next frame (→)">⏵&#xFE0E;</button>
+            <button class="to-end" title="End (])">⏭&#xFE0E;</button>
+            <div class="viz-track" id="viz-track" title="Green: position reported · Hatched: no position">
+                <canvas></canvas>
+                <div class="playhead"></div>
+            </div>
+            <div class="time-frame">
+                <div class="time">0.00 / 0.00</div>
+                <div class="frame">0/0</div>
+            </div>
+            <select id="viz-speed" title="Playback speed (, / .)">
+                <option value="0.1">0.1×</option>
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+            </select>
         </div>
     </div>
 

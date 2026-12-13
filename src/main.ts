@@ -9,8 +9,9 @@ import { SyncEditor } from "./Module/sync";
 import { ReferenceObjectDimension } from "./Module/reference_object_dimension";
 import { ReferenceMarker } from "./Module/reference_marker";
 import { TargetMarker } from "./Module/target_marker";
-import { triangulateAll, resultTimes } from "./core/Triangulation";
+import { triangulateAll, resultTimes, resultRange } from "./core/Triangulation";
 import { TableViewer } from "./Module/table_viewer";
+import { Visualizer3D } from "./Module/visualizer";
 
 const version = 1;
 
@@ -52,6 +53,7 @@ class APTracker {
     public referenceMarker = new ReferenceMarker(this.states);
     public targetMarker = new TargetMarker(this.states);
     public tableViewer = new TableViewer();
+    public visualizer = new Visualizer3D();
     public result: (Point3D | null)[] = [];
     // True when inputs changed after the current result was computed/imported
     private isResultStale = false;
@@ -73,6 +75,7 @@ class APTracker {
         document.getElementById("import")!.addEventListener("click", () => this.importData());
         document.getElementById("calculate")!.addEventListener("click", () => this.calculateTriangulation());
         document.getElementById("table")!.addEventListener("click", () => this.viewTable());
+        document.getElementById("visualize")!.addEventListener("click", () => this.visualize());
 
         // DEBUG PURPOSE
         document.getElementById("setting")!.addEventListener("click", () => this.output());
@@ -395,6 +398,27 @@ class APTracker {
         );
         // Passing the result array lets the viewer keep hidden rows until the result changes
         this.tableViewer.open(rows, this.result);
+    }
+
+    private visualize() {
+        if (this.result.length === 0) return;
+        // Camera pos come from the current reference marks
+        // Can differ from the ones the result was computed with
+        const projections = this.states.map((state) => {
+            if (!this.referenceObject) return null;
+            try {
+                return this.referenceObject.calculateProjectionMatrix(state.referenceMarks);
+            } catch {
+                return null;
+            }
+        });
+        this.visualizer.open({
+            result: this.result,
+            times: resultTimes(this.states),
+            range: resultRange(this.states),
+            referenceObject: this.referenceObject,
+            projections,
+        });
     }
 }
 
