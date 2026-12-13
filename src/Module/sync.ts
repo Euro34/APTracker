@@ -365,8 +365,12 @@ export class SyncEditor {
 		})
 
 		document.getElementById("open-sync-editor")!.addEventListener("click", () => {
-			document.querySelector(".SyncEditor")!.classList.add("active");
-			document.getElementById("loading-screen")!.classList.add("show");
+			const page = document.querySelector(".SyncEditor")!;
+			const loadingScreen = document.getElementById("loading-screen")!;
+			// Inside the page's stacking context so the close button can sit above it
+			page.appendChild(loadingScreen);
+			page.classList.add("active");
+			loadingScreen.classList.add("show");
 		});
 
 		document.getElementById("close-sync-editor")!.addEventListener("click", () => {

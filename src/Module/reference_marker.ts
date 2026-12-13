@@ -619,8 +619,12 @@ export class ReferenceMarker {
 		});
 
 		document.getElementById("open-referenceMarker")!.addEventListener("click", () => {
-			document.querySelector(".ReferenceMarker")!.classList.add("active");
-			document.getElementById("loading-screen")!.classList.add("show");
+			const page = document.querySelector(".ReferenceMarker")!;
+			const loadingScreen = document.getElementById("loading-screen")!;
+			// Inside the page's stacking context so the close button can sit above it
+			page.appendChild(loadingScreen);
+			page.classList.add("active");
+			loadingScreen.classList.add("show");
 		});
 
 		document.getElementById("close-referenceMarker")!.addEventListener("click", () => {

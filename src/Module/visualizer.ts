@@ -1050,7 +1050,7 @@ function clearGroup(group: THREE.Group) {
 	group.clear();
 }
 
-// 1, 2 or 5 × 10ⁿ, the first one >= raw
+// 1, 2 or 5 ✕ 10^n, the first one >= raw
 function niceStep(raw: number): number {
 	if (!(raw > 0)) return 1;
 	const p = 10 ** Math.floor(Math.log10(raw));
