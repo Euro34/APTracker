@@ -113,7 +113,7 @@ Open the **Reference Object Marker**.
 1. Choose **Camera A** or **Camera B** at the bottom-left (the source selection).
 2. Scrub to a frame where the box corners are clearly visible.
 3. Pick a corner from the list. The 3D widget highlights which corner that is.
-4. Left-click the exact corner in the video. Zoom in with the scroll wheel for precision.
+4. Left-click the exact corner in the video. Move in with the scroll wheel for precision.
 5. Repeat until you have marked **at least 6 corners in each video**. Marking every visible corner improves accuracy.
 
 While marking, dashed guide lines are drawn from the cursor to the already-marked neighbouring corners, and the box's edges are extended toward their vanishing points. To remove a mark, middle-click it or use the delete button.
@@ -184,7 +184,7 @@ Keyboard shortcuts work in the 3D Visualizer. They are ignored while you type in
 |  | Double-click plot | Reset the plot view |
 | 3D Visualizer | Left-drag | Orbit |
 |  | Right-drag | Pan |
-|  | Scroll | Zoom toward the cursor |
+|  | Scroll | Move toward the cursor |
 |  | Click a camera | View the scene from that camera |
 |  | Click view cube | Snap to that face, edge or corner direction |
 
