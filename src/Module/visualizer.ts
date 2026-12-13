@@ -83,6 +83,9 @@ const TRAIL_PLAYED_WIDTH_PX = 2;
 const TRAIL_UPCOMING_WIDTH_PX = 2.5;
 const TRAIL_GAP_WIDTH_PX = 1.5;
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2, 4];
+const DEFAULT_FOV = 45;
+const FOV_MIN = 30;
+const FOV_MAX = 120;
 
 export class Visualizer3D {
 	private root = document.getElementById("Visualizer3D") as HTMLDivElement;
@@ -94,6 +97,8 @@ export class Visualizer3D {
 	private interpBtn = document.getElementById("viz-interp") as HTMLButtonElement;
 	private followBtn = document.getElementById("viz-follow") as HTMLButtonElement;
 	private speedSelect = document.getElementById("viz-speed") as HTMLSelectElement;
+	private fovInput = document.getElementById("viz-fov") as HTMLInputElement;
+	private fovLabel = document.getElementById("viz-fov-value") as HTMLSpanElement;
 	private track = document.getElementById("viz-track") as HTMLDivElement;
 	private trackCanvas = this.track.querySelector("canvas") as HTMLCanvasElement;
 	private playhead = this.track.querySelector(".playhead") as HTMLDivElement;
@@ -113,7 +118,7 @@ export class Visualizer3D {
 	// three.js
 	private renderer = new THREE.WebGLRenderer({ antialias: true });
 	private scene = new THREE.Scene();
-	private camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
+	private camera = new THREE.PerspectiveCamera(DEFAULT_FOV, 1, 0.01, 1000);
 	private controls: OrbitControls;
 	private viewCube: ViewCube;
 	private raycaster = new THREE.Raycaster();
@@ -157,7 +162,10 @@ export class Visualizer3D {
 
 	// Navigation
 	private anim: CameraAnim | null = null;
-	private cameraView: { name: string; savedFov: number } | null = null;
+	// Vertical FOV (degrees) of the free camera, set by the panel slider.
+	// Camera A/B views use the real camera's lens instead and return to this on exit
+	private userFov = DEFAULT_FOV;
+	private cameraView: { name: string } | null = null;
 	private pointerDown: { x: number; y: number } | null = null;
 
 	private rafId: number | null = null;
@@ -638,7 +646,7 @@ export class Visualizer3D {
 		this.exitCameraView(false);
 		const center = this.dataBox.getCenter(new THREE.Vector3());
 		const dir = this.camera.position.clone().sub(this.controls.target).normalize();
-		this.animateCamera(center.clone().add(dir.multiplyScalar(this.fitDistance())), center, Z_UP, this.camera.fov);
+		this.animateCamera(center.clone().add(dir.multiplyScalar(this.fitDistance())), center, Z_UP, this.userFov);
 	}
 
 	// Look at the orbit target from a world direction (view cube / preset buttons)
@@ -649,7 +657,7 @@ export class Visualizer3D {
 		if (Math.abs(d.z) > 0.999) d.set(0, -1e-3, Math.sign(d.z)).normalize();
 		const target = this.controls.target.clone();
 		const dist = this.camera.position.distanceTo(target);
-		this.animateCamera(target.clone().add(d.multiplyScalar(dist)), target, Z_UP, this.camera.fov);
+		this.animateCamera(target.clone().add(d.multiplyScalar(dist)), target, Z_UP, this.userFov);
 	}
 
 	private enterCameraView(g: CameraGizmo) {
@@ -664,24 +672,22 @@ export class Visualizer3D {
 		const fov = Math.max(vFov, 2 * Math.atan(Math.tan(hFov / 2) / this.camera.aspect));
 		const dist = Math.max(pos.distanceTo(this.dataBox.getCenter(new THREE.Vector3())), this.dataSize * 0.1);
 
-		const savedFov = this.cameraView?.savedFov ?? this.camera.fov;
-		this.cameraView = { name: g.name, savedFov };
+		this.cameraView = { name: g.name };
 		this.updateChip();
 		this.animateCamera(pos, pos.clone().add(dir.multiplyScalar(dist)), up, THREE.MathUtils.radToDeg(fov));
 	}
 
 	private exitCameraView(animate = true) {
 		if (!this.cameraView) return;
-		const savedFov = this.cameraView.savedFov;
 		this.cameraView = null;
 		this.updateChip();
 		if (animate) {
 			// Restore z-up and the normal lens without moving the eye
-			this.animateCamera(this.camera.position.clone(), this.controls.target.clone(), Z_UP, savedFov);
+			this.animateCamera(this.camera.position.clone(), this.controls.target.clone(), Z_UP, this.userFov);
 		} else {
 			this.anim = null;
 			this.camera.up.copy(Z_UP);
-			this.camera.fov = savedFov;
+			this.camera.fov = this.userFov;
 			this.camera.updateProjectionMatrix();
 			this.syncControls();
 			this.controls.update();
@@ -830,6 +836,28 @@ export class Visualizer3D {
 		});
 
 		document.getElementById("viz-fit")!.addEventListener("click", () => this.fit());
+
+		this.fovInput.min = String(FOV_MIN);
+		this.fovInput.max = String(FOV_MAX);
+		this.fovInput.addEventListener("input", () => this.setUserFov(Number(this.fovInput.value)));
+		// Hand the keyboard back to the player once the slider is released
+		this.fovInput.addEventListener("change", () => this.fovInput.blur());
+		this.setUserFov(this.userFov);
+	}
+
+	private setUserFov(deg: number) {
+		if (!Number.isFinite(deg)) return;
+		this.userFov = Math.min(FOV_MAX, Math.max(FOV_MIN, deg));
+		this.fovInput.value = String(this.userFov);
+		this.fovLabel.textContent = `${Math.round(this.userFov)}°`;
+		// In Camera A/B view the real lens stays; the new value applies on exit
+		if (this.cameraView) return;
+		if (this.anim) {
+			this.anim.toFov = this.userFov;
+		} else {
+			this.camera.fov = this.userFov;
+			this.camera.updateProjectionMatrix();
+		}
 	}
 
 	private setupRadiusInput() {

@@ -212,6 +212,20 @@
     gap: 6px;
 }
 
+.Visualizer3D .viz-fov input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent2-color);
+    cursor: pointer;
+}
+
+.Visualizer3D .viz-fov-value {
+    min-width: 4ch;
+    color: var(--text1-color);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
 .Visualizer3D #viz-fit {
     padding: 7px 16px;
     border: 1px solid var(--border-color);
