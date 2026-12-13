@@ -223,8 +223,8 @@ Speed in the 3D Visualizer is a finite difference between neighbouring frames, s
 
 The pipeline is:
 
-1. calibrate each camera from the reference box
-2. match the two videos in time
+1. match the two videos in time
+2. calibrate each camera from the reference box
 3. triangulate each matched pair of image points into a 3D point
 
 All of this lives in [src/core/](src/core/).
