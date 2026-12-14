@@ -194,7 +194,7 @@ Keyboard shortcuts work in the 3D Visualizer. They are ignored while you type in
 
 ### Known limitations
 
-- **The Safari video player can get stuck.** In Safari, the video in the Reference Object Marker or Target Marker sometimes freezes and stops responding to seeking or frame stepping. **Fix:** click the camera that is already selected in the source selection (Camera A / Camera B) again. This reloads the video player.
+- **The Safari video player can get stuck.** In Safari, the video in the Reference Object Marker or Target Marker sometimes freezes and stops responding to seeking or frame stepping. Fix this by clicking the camera that is already selected in the source selection (Camera A / Camera B) again. This reloads the video player.
 - **"Play Both" is not synchronized in Safari.** In the Sync Editor, playing both videos at once can drift apart in Safari. Use the frame-step controls to check the sync instead.
 - **Cameras must be static.** Each video gets one fixed projection matrix. Camera movement, zooming, refocusing, or digital stabilization during the recording invalidates it.
 - **Two cameras only.** Exactly two views are used. There is no third camera for redundancy.
@@ -206,7 +206,7 @@ Keyboard shortcuts work in the 3D Visualizer. They are ignored while you type in
 
 Roughly in order of how much they usually matter:
 
-- **Camera placement (geometry).** The closer the two cameras' viewing directions are to each other, the more a small marking error turns into a large depth error. **Fix**: aim for 60° to 90° between them.
+- **Camera placement (geometry).** The closer the two cameras' viewing directions are to each other, the more a small marking error turns into a large depth error. To minimize this effect aim for 60° to 90° between them.
 - **No lens distortion correction.** The camera model is an ideal pinhole. Wide-angle or fisheye footage bends straight lines, and this shows up directly as a position error, worst near the edges of the frame. To fix it, avoid using a lens with high non-linear distortion and avoid using the edge of the frame.
 - **Sync is limited to whole frames.** Trims snap to frames, so the two clips can be offset by up to about half a frame interval of the lower fps camera. To minimize the error, use the highest FPS setting possible.
 - **Reference corner marking.** Each projection matrix is fitted to only 6 to 8 clicked points. A few pixels of error on a corner shift the whole calibration. Zoom in, mark every visible corner, and use the guidelines.
@@ -219,7 +219,7 @@ Speed in the 3D Visualizer is a finite difference between neighboring frames, so
 
 ---
 
-## How this program works
+## How it works (the math)
 
 The pipeline is:
 

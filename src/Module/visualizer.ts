@@ -84,7 +84,7 @@ const TRAIL_UPCOMING_WIDTH_PX = 2.5;
 const TRAIL_GAP_WIDTH_PX = 1.5;
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2, 4];
 const DEFAULT_FOV = 45;
-const FOV_MIN = 30;
+const FOV_MIN = 15;
 const FOV_MAX = 120;
 
 export class Visualizer3D {
@@ -967,6 +967,8 @@ export class Visualizer3D {
 	// keyboard actions
 	private onKey(e: KeyboardEvent) {
 		if (!this.isOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+		// A modal (e.g. the info page) is on top: its keys are not for the visualizer
+		if (document.querySelector("dialog[open]")) return;
 		const el = e.target as HTMLElement;
 		const typing = el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA";
 		const action = (Object.keys(DEFAULT_KEYS) as KeyAction[]).find((a) => (DEFAULT_KEYS[a] as readonly string[]).includes(e.key));

@@ -12,6 +12,7 @@ import { TargetMarker } from "./Module/target_marker";
 import { triangulateAll, resultTimes, resultRange } from "./core/Triangulation";
 import { TableViewer } from "./Module/table_viewer";
 import { Visualizer3D } from "./Module/visualizer";
+import { InfoViewer } from "./Module/info";
 
 const version = 1;
 
@@ -54,6 +55,7 @@ class APTracker {
     public targetMarker = new TargetMarker(this.states);
     public tableViewer = new TableViewer();
     public visualizer = new Visualizer3D();
+    public info = new InfoViewer();
     public result: (Point3D | null)[] = [];
     // True when inputs changed after the current result was computed/imported
     private isResultStale = false;

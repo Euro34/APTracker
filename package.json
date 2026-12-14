@@ -16,6 +16,7 @@
   "dependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
+    "marked": "^18.4.1",
     "ml-matrix": "^6.12.1",
     "three": "^0.183.2"
   }
