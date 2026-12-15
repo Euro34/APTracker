@@ -12,6 +12,24 @@ export function updateStatus(Id: string, status: string) {
     });
     updateProgressBar();
     updateCalculateButton();
+    updateCurrentStepDescription();
+}
+
+// Show the first workflow step that is not done, using its short description from the sidebar
+function updateCurrentStepDescription() {
+    const description = document.getElementById("description");
+    if (!description) return;
+
+    const step = document.querySelector<HTMLElement>(".workflow .step:not(.done)");
+    const label = document.createElement("strong");
+    if (step) {
+        label.textContent = "Current step:";
+        const text = step.querySelector(".step-desc")?.textContent?.trim() ?? "";
+        description.replaceChildren(label, ` ${text}`);
+    } else {
+        label.textContent = "All steps done:";
+        description.replaceChildren(label, " View the table or the 3D visualization.");
+    }
 }
 
 function updateProgressBar() {
@@ -57,4 +75,5 @@ function updateCalculateButton() {
 // Initialize progress bar on page load
 document.addEventListener("DOMContentLoaded", () => {
     updateProgressBar();
+    updateCurrentStepDescription();
 });

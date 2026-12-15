@@ -14,12 +14,16 @@ const HIDDEN_SECTIONS: string[] = [
 	"contents",
 	"running-locally",
 	"how-it-works-the-math",
-	"license",
 ];
+
+// README headings shown as plain text styled like an h3, and left out of the sidebar.
+const NOT_HEADINGS = new Set<string>([
+	"everything-runs-locally-in-the-browser-videos-are-never-uploaded-to-a-server",
+]);
 
 // Which README section each info button opens
 const BUTTON_SECTIONS: Record<string, string | (() => string)> = {
-	"info": () => firstUnfinishedStep(),
+	"info": () => firstUnfinishedStep().section,
 	"info-sync-editor": "step-2-sync-and-trim",
 	"info-referenceMarker": "step-4-mark-reference-corners",
 	"info-targetMarker": "step-5-mark-the-target-object",
@@ -35,17 +39,22 @@ const STEP_SECTIONS: [stepId: string, section: string][] = [
 	["TargetMarks", "step-5-mark-the-target-object"],
 	["Calculate", "step-6-calculate-and-review"],
 ];
-const RECORD_SECTION = "step-0-record-the-videos";
+const RECORD_STEP = { section: "step-0-record-the-videos", label: "Step 0: Record the videos" };
 
-function firstUnfinishedStep(): string {
+// First workflow step not done (step 0 before anything is started, the last step once all are done),
+// with a short label for the main info button's tooltip
+function firstUnfinishedStep(): { section: string; label: string } {
 	const steps = STEP_SECTIONS.map(([id, section]) => ({
 		section,
 		el: document.querySelector<HTMLElement>(`.workflow .step#${id}`),
 	}));
 	const started = steps.some(({ el }) => el?.classList.contains("done") || el?.classList.contains("inprogress"));
-	if (!started) return RECORD_SECTION;
-	const next = steps.find(({ el }) => !el?.classList.contains("done"));
-	return (next ?? steps[steps.length - 1]).section;
+	if (!started) return RECORD_STEP;
+	const index = steps.findIndex(({ el }) => !el?.classList.contains("done"));
+	const { section, el } = steps[index === -1 ? steps.length - 1 : index];
+	const num = el?.querySelector(".step-num")?.textContent?.trim();
+	const title = el?.querySelector(".step-title")?.textContent?.trim();
+	return { section, label: num && title ? `Step ${num}: ${title}` : "Information" };
 }
 
 // Plain text of inline tokens (drops **, `, \ escapes, link syntax)
@@ -89,6 +98,12 @@ export class InfoViewer {
 				this.open(typeof section === "function" ? section() : section);
 			});
 		}
+		// The main info button's tooltip names the step it will open, refreshed whenever it may show
+		const infoButton = document.getElementById("info");
+		const refreshInfoTitle = () => infoButton && (infoButton.title = `Help: ${firstUnfinishedStep().label}`);
+		infoButton?.addEventListener("pointerenter", refreshInfoTitle);
+		infoButton?.addEventListener("focus", refreshInfoTitle);
+		refreshInfoTitle();
 		document.getElementById("close-info")!.addEventListener("click", () => this.dialog.close());
 		this.tocToggle.addEventListener("click", () => this.setTocOpen(!this.dialog.classList.contains("toc-open")));
 		// The frame fills the dialog, so a click that targets the dialog itself is on the backdrop
@@ -206,6 +221,9 @@ export class InfoViewer {
 			renderer: {
 				heading(token: Tokens.Heading) {
 					const id = ids.get(token) ?? slugify(plainText(token.tokens, token.text));
+					if (NOT_HEADINGS.has(id)) {
+						return `<p class="info-heading-text">${this.parser.parseInline(token.tokens)}</p>\n`;
+					}
 					return `<h${token.depth} id="${id}">${this.parser.parseInline(token.tokens)}</h${token.depth}>\n`;
 				},
 			},
