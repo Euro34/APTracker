@@ -17,8 +17,8 @@
 
         <!-- Title -->
         <title>AP Tracker</title>
-      <script type="module" crossorigin src="/APTracker/assets/index-CYM41yoB.js"></script>
-      <link rel="stylesheet" crossorigin href="/APTracker/assets/index-CeTr4k2y.css">
+      <script type="module" crossorigin src="/APTracker/assets/index-BmnQBlox.js"></script>
+      <link rel="stylesheet" crossorigin href="/APTracker/assets/index-IyhtqBKE.css">
     </head>
     <body>
         <div class="floating-toolbar">
@@ -700,7 +700,7 @@
                     </div>
                     <label class="viz-field viz-fov" title="Vertical field of view of the free camera. Camera A/B views use the real camera's lens">
                         <span>FOV</span>
-                        <input type="range" id="viz-fov" min="30" max="120" step="1" value="45">
+                        <input type="range" id="viz-fov" min="15" max="120" step="1" value="45">
                         <span class="viz-fov-value" id="viz-fov-value">45°</span>
                     </label>
                 </div>
@@ -710,7 +710,7 @@
         <div class="viz-chip" id="viz-chip"></div>
 
         <div class="editor-actions">
-            <button id="info-visualizer" title="Left drag rotate · right drag pan · scroll zoom&#10;Space play/pause · ←/→ frame · [ / ] start/end · , / . speed&#10;F fit · Esc leave camera view"><img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'%20standalone='no'?%3e%3c!DOCTYPE%20svg%20PUBLIC%20'-//W3C//DTD%20SVG%201.1//EN'%20'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3e%3csvg%20width='100%25'%20height='100%25'%20viewBox='0%200%20800%20800'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%20xml:space='preserve'%20xmlns:serif='http://www.serif.com/'%20style='fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;'%3e%3cpath%20d='M399,607.248c15.001,0%2027.163,-12.162%2027.163,-27.163l0,-217.302c0,-15.001%20-12.162,-27.163%20-27.163,-27.163c-15.001,0%20-27.163,12.162%20-27.163,27.163l0,217.302c0,15.001%2012.162,27.163%2027.163,27.163Z'%20style='fill-rule:nonzero;'/%3e%3cpath%20d='M399,217.915c20.003,0%2036.217,16.215%2036.217,36.217c0,20.002%20-16.214,36.217%20-36.217,36.217c-20.003,0%20-36.217,-16.215%20-36.217,-36.217c0,-20.002%2016.214,-36.217%2036.217,-36.217Z'%20style='fill-rule:nonzero;'/%3e%3cpath%20d='M9.667,399c0,-215.023%20174.311,-389.333%20389.333,-389.333c215.024,0%20389.333,174.311%20389.333,389.333c0,215.024%20-174.309,389.333%20-389.333,389.333c-215.023,0%20-389.333,-174.309%20-389.333,-389.333Zm389.333,-335.008c-185.02,0%20-335.008,149.988%20-335.008,335.008c0,185.018%20149.988,335.008%20335.008,335.008c185.018,0%20335.008,-149.989%20335.008,-335.008c0,-185.02%20-149.989,-335.008%20-335.008,-335.008Z'/%3e%3c/svg%3e" alt="Info"></button>
+            <button id="info-visualizer" title="Information"><img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'%20standalone='no'?%3e%3c!DOCTYPE%20svg%20PUBLIC%20'-//W3C//DTD%20SVG%201.1//EN'%20'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3e%3csvg%20width='100%25'%20height='100%25'%20viewBox='0%200%20800%20800'%20version='1.1'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%20xml:space='preserve'%20xmlns:serif='http://www.serif.com/'%20style='fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;'%3e%3cpath%20d='M399,607.248c15.001,0%2027.163,-12.162%2027.163,-27.163l0,-217.302c0,-15.001%20-12.162,-27.163%20-27.163,-27.163c-15.001,0%20-27.163,12.162%20-27.163,27.163l0,217.302c0,15.001%2012.162,27.163%2027.163,27.163Z'%20style='fill-rule:nonzero;'/%3e%3cpath%20d='M399,217.915c20.003,0%2036.217,16.215%2036.217,36.217c0,20.002%20-16.214,36.217%20-36.217,36.217c-20.003,0%20-36.217,-16.215%20-36.217,-36.217c0,-20.002%2016.214,-36.217%2036.217,-36.217Z'%20style='fill-rule:nonzero;'/%3e%3cpath%20d='M9.667,399c0,-215.023%20174.311,-389.333%20389.333,-389.333c215.024,0%20389.333,174.311%20389.333,389.333c0,215.024%20-174.309,389.333%20-389.333,389.333c-215.023,0%20-389.333,-174.309%20-389.333,-389.333Zm389.333,-335.008c-185.02,0%20-335.008,149.988%20-335.008,335.008c0,185.018%20149.988,335.008%20335.008,335.008c185.018,0%20335.008,-149.989%20335.008,-335.008c0,-185.02%20-149.989,-335.008%20-335.008,-335.008Z'/%3e%3c/svg%3e" alt="Info"></button>
             <button id="close-visualizer" class="close" title="Close"><img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='utf-8'?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Generator:%20SVG%20Repo%20Mixer%20Tools%20--%3e%3csvg%20width='800px'%20height='800px'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M19%205L4.99998%2019M5.00001%205L19%2019'%20stroke='%23000000'%20stroke-width='1.5'%20stroke-linecap='round'%20stroke-linejoin='round'/%3e%3c/svg%3e" alt="Close"></button>
         </div>
         <div class="viz-view-cube" id="viz-view-cube" title="Click a face, edge or corner"></div>
@@ -739,15 +739,36 @@
                 <div class="frame">0/0</div>
             </div>
             <select id="viz-speed" title="Playback speed (, / .)">
-                <option value="0.1">0.1✕</option>
-                <option value="0.25">0.25✕</option>
-                <option value="0.5">0.5✕</option>
-                <option value="1" selected>1✕</option>
-                <option value="2">2✕</option>
-                <option value="4">4✕</option>
+                <option value="0.1">0.1×</option>
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
             </select>
         </div>
     </div>
+
+    <dialog class="InfoViewer" id="InfoViewer" aria-labelledby="info-title">
+        <div class="info-frame">
+            <div class="info-header">
+                <div class="info-title-group">
+                    <button id="toggle-info-toc" class="info-toc-toggle" title="Contents" aria-controls="info-toc" aria-expanded="false">Contents</button>
+                    <h2 id="info-title">Help</h2>
+                </div>
+                <div class="editor-actions">
+                    <button id="close-info" class="close" title="Close (Esc)"><img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='utf-8'?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Generator:%20SVG%20Repo%20Mixer%20Tools%20--%3e%3csvg%20width='800px'%20height='800px'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M19%205L4.99998%2019M5.00001%205L19%2019'%20stroke='%23000000'%20stroke-width='1.5'%20stroke-linecap='round'%20stroke-linejoin='round'/%3e%3c/svg%3e" alt="Close"></button>
+                </div>
+            </div>
+            <div class="info-main">
+                <nav class="info-toc" id="info-toc" aria-label="Contents"></nav>
+                <div class="info-body">
+                    <div class="info-content"><p class="info-loading">Loading…</p></div>
+                    <p class="info-footer">Full documentation, including how the math works: <a href="https://github.com/euro34/APTracker#readme" target="_blank" rel="noopener">README on GitHub</a></p>
+                </div>
+            </div>
+        </div>
+    </dialog>
 
     <footer>
         <script async src="/APTracker/opencv.js" type="text/javascript"></script>
