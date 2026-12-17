@@ -16,6 +16,7 @@ The results can be viewed as a table, plotted with trendlines, exported as CSV, 
 - [Running locally](#running-locally)
 - [How to use it](#how-to-use-it)
 - [Keyboard shortcuts and mouse controls](#keyboard-shortcuts-and-mouse-controls)
+- [Settings](#settings)
 - [Limitations and sources of error](#limitations-and-sources-of-error)
 - [How it works (the math)](#how-it-works-the-math)
 - [License](#license)
@@ -155,21 +156,7 @@ Click **Calculate**. If anything changed afterwards, the button switch to in-pro
 
 ## Keyboard shortcuts and mouse controls
 
-### Keyboard shortcuts (3D Visualizer)
-
-Keyboard shortcuts work in the 3D Visualizer. They are ignored while you type in a text field (except Esc) and while Cmd, Ctrl, or Alt is held down.
-
-| Key | Action |
-| --- | --- |
-| \`Space\` | Play / pause |
-| \`←\` | Previous frame |
-| \`→\` | Next frame |
-| \`[\` | Jump to the first frame |
-| \`]\` | Jump to the last frame |
-| \`,\` | Slower playback (0.1×, 0.25×, 0.5×, 1×, 2×, 4×) |
-| \`.\` | Faster playback |
-| \`F\` | Fit the trajectory and reference object in view |
-| \`Esc\` | Leave camera view |
+The keys below are the defaults. Every shortcut can be changed in **Settings → Keyboard**. Shortcuts are ignored while you type in a text field (except Esc in the 3D Visualizer) and while Cmd, Ctrl, or Alt is held down.
 
 ### Mouse controls
 
@@ -177,7 +164,7 @@ Keyboard shortcuts work in the 3D Visualizer. They are ignored while you type in
 | --- | --- | --- |
 | Reference / Target Marker video | Left-click | Place a mark (selected corner or target on this frame) |
 |  | Middle-click | Delete the mark under the cursor |
-|  | Scroll | Zoom toward the cursor (up to 20×) |
+|  | Scroll | Zoom toward the cursor (up to 20× by default) |
 |  | Right-drag | Pan |
 | Table Viewer | Click row or point | Hide / show that point in the plot |
 |  | Click equation | Hide / show the trendline |
@@ -187,6 +174,71 @@ Keyboard shortcuts work in the 3D Visualizer. They are ignored while you type in
 |  | Scroll | Move toward the cursor |
 |  | Click a camera | View the scene from that camera |
 |  | Click view cube | Snap to that face, edge, or corner direction |
+
+### Keyboard shortcuts (Sync Editor)
+
+| Default Key | Action |
+| --- | --- |
+| \`Space\` | Play / pause both videos |
+| \`←\` | Previous frame (both videos) |
+| \`→\` | Next frame (both videos) |
+| \`[\` | Jump both videos to the trim start |
+| \`]\` | Jump both videos to the trim end |
+| \`L\` | Link / unlink the trims |
+| \`M\` | Match duration |
+
+### Keyboard shortcuts (Reference Object Marker)
+
+| Default Key | Action |
+| --- | --- |
+| \`Space\` | Play / pause |
+| \`←\` | Previous frame |
+| \`→\` | Next frame |
+| \`Delete\` or \`Backspace\` | Delete the mark of the selected corner |
+| \`↑\` / \`↓\` | Select the previous / next corner |
+| \`1\` to \`8\` | Select a corner directly (in the order of the corner list) |
+| \`Tab\` | Switch between Camera A and Camera B |
+
+### Keyboard shortcuts (Target Marker)
+
+| Default Key | Action |
+| --- | --- |
+| \`Space\` | Play / pause |
+| \`←\` | Previous frame |
+| \`→\` | Next frame |
+| \`Delete\` or \`Backspace\` | Delete the mark on the current frame |
+| \`T\` | Auto track the current frame |
+| \`A\` | Turn auto forwarding on or off |
+| \`Tab\` | Switch between Camera A and Camera B |
+
+### Keyboard shortcuts (3D Visualizer)
+
+| Default Key | Action |
+| --- | --- |
+| \`Space\` | Play / pause |
+| \`←\` | Previous frame |
+| \`→\` | Next frame |
+| \`[\` | Jump to the first frame |
+| \`]\` | Jump to the last frame |
+| \`,\` | Slower playback (0.1×, 0.25×, 0.5×, 1×, 2×, 4×) |
+| \`.\` | Faster playback |
+| \`F\` | Fit the trajectory and reference object in view |
+| \`P\` | Show / hide the side panel |
+| \`Esc\` | Leave camera view |
+
+---
+
+## Settings
+
+Open **Settings** with the gear button in the toolbar. Changes apply immediately and are saved in your browser. Every setting has a revert button that resets it to its default. Each page also has a reset button, and **Reset all** resets everything.
+
+| Category | What you can change |
+| --- | --- |
+| General | Warning before leaving the page while videos are loaded, reduced motion |
+| Appearance | Accent color, 3D Visualizer and diagram backgrounds, grid color, reference object color, camera A/B colors, X/Y/Z axis colors, target mark color, mark size |
+| Controls | Scroll-zoom sensitivity, inverted scroll zoom, and maximum zoom for the video viewports and the plot. Orbit, zoom, and pan sensitivity and camera smoothing for the 3D views. The frame step used by the previous / next frame buttons and keys |
+| Keyboard | Up to two keys for each Sync Editor, Reference Object Marker, Target Marker and 3D Visualizer action. If a key is already in use, it moves to the new action |
+| 3D Visualizer | Default playback speed, default field of view, whether gaps are interpolated by default, and whether the position readout and the view cube are shown |
 
 ---
 
