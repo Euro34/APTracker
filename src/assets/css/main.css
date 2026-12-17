@@ -67,6 +67,7 @@ body {
 .main {
 	display: flex;
     height: 100vh;
+    height: 100dvh;
 }
 
 /*-------------------------------------
@@ -97,4 +98,16 @@ a {
     color: var(--text2-color);
     font-size: var(--text-xs);
     text-decoration: none;
+}
+
+/*-------------------------------------
+Responsive
+--------------------------------------*/
+@media (max-width: 900px) {
+	.main {
+		flex-direction: column;
+		height: auto;
+		min-height: 100vh;
+		min-height: 100dvh;
+	}
 }

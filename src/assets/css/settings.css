@@ -427,10 +427,10 @@ Settings (modal <dialog>, same frame as the Info Viewer)
     font-size: var(--text-xxxs);
 }
 
-/* Step 3 card legend follows the axis colors */
-.axis-legend.x { color: var(--axis-x-color); }
-.axis-legend.y { color: var(--axis-y-color); }
-.axis-legend.z { color: var(--axis-z-color); }
+/* Step 3 input labels follow the axis colors */
+.axis-label.x { color: var(--axis-x-color); }
+.axis-label.y { color: var(--axis-y-color); }
+.axis-label.z { color: var(--axis-z-color); }
 
 /*-------------------------------------
 Narrow: categories become a scrolling tab strip

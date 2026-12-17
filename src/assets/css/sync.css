@@ -1,17 +1,3 @@
-.card#Sync .card-header .right button {
-    padding: 5px 15px;
-    border: 1px solid var(--link-border-color);
-    border-radius: 5px;
-    background-color: var(--link-color);
-    color: var(--link-text-color);
-    cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.card#Sync .card-header .right button:hover {
-    background-color: var(--link-border-color);
-}
-
 .card#Sync .card-content {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -342,4 +328,19 @@
     background-color: var(--playhead-color);
     cursor: ew-resize;
     box-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+/*-------------------------------------
+Responsive (main page card)
+--------------------------------------*/
+@media (max-width: 700px) {
+    .card#Sync .card-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .card#Sync .camera {
+        padding: 12px;
+    }
 }

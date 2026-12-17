@@ -168,3 +168,42 @@ Editor actions (info + close)
     height: 100%;
     filter: invert(90%)
 }
+
+/*-------------------------------------
+Responsive: floating toolbar joins the top bar
+--------------------------------------*/
+@media (max-width: 900px) {
+    .floating-toolbar {
+        top: calc(env(safe-area-inset-top) + 10px);
+        right: max(10px, env(safe-area-inset-right));
+        flex-direction: row;
+        padding: 0;
+        background-color: transparent;
+        box-shadow: none;
+        gap: 6px;
+    }
+
+    .floating-toolbar button {
+        width: 40px;
+        height: 40px;
+        padding: 9px;
+    }
+}
+
+@media (hover: none) {
+    .floating-toolbar button:hover {
+        background-color: transparent;
+    }
+}
+
+@media (max-width: 400px) {
+    .floating-toolbar {
+        gap: 4px;
+    }
+
+    .floating-toolbar button {
+        width: 36px;
+        height: 36px;
+        padding: 8px;
+    }
+}

@@ -1,12 +1,10 @@
+.card#RefDim {
+    container-type: inline-size;
+}
+
 .card#RefDim .card-content {
     display: flex;
     gap: 10px;
-}
-
-.card#RefDim .card-header .right {
-    display: flex;
-    flex-direction: row;
-    gap: 30px;
 }
 
 .input-group {
@@ -18,14 +16,14 @@
 .input-container {
     display: grid;
     align-content: center;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
     width: calc(50% - 5px);
     gap: 10px
 }
 
 .input-group input {
     width: 100%; 
-    padding: 7px 32px 7px 10px; 
+    padding: 7px 10px;
     border: 0.5px solid var(--border-color); 
     border-radius: 5px; 
     outline: none;
@@ -54,4 +52,27 @@ input[type=number] {
     border: 0.5px solid var(--border-color); 
     border-radius: 15px;
     aspect-ratio: 16/9;
+}
+
+/*-------------------------------------
+Responsive
+--------------------------------------*/
+/* Stack inputs above the diagram when the card itself is narrow
+   (depends on the sidebar too, so a container query, not a media query) */
+@container (max-width: 720px) {
+    .card#RefDim .card-content {
+        flex-direction: column;
+    }
+
+    .input-container,
+    #refObjDiagram {
+        width: 100%;
+    }
+}
+
+@media (pointer: coarse) {
+    /* 16px stops iOS Safari from zooming in on focus */
+    .input-group input {
+        font-size: var(--text-xs);
+    }
 }

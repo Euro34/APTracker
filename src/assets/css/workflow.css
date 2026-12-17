@@ -1,8 +1,11 @@
 .workflow {
     display: flex;
     flex-direction: column;
-    width: 20%;
+    flex-shrink: 0;
+    overflow-y: auto;
+    width: clamp(260px, 22%, 320px);
     height: 100%;
+    scrollbar-width: none;
     padding: 20px 20px;
     background-color: var(--background3-color);
 }
@@ -10,7 +13,7 @@
 .workflow .header {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
     padding-bottom: 20px;
     border-bottom: 1px solid var(--border-color);
     margin-bottom: 10px;
@@ -19,6 +22,10 @@
 #logo {
     width: 40px;
     height: 40px;
+}
+
+.workflow .header h1 {
+    white-space: nowrap;
 }
 
 #app-name {
@@ -75,6 +82,7 @@
     display: flex;
     flex-direction: column;
     margin-top: auto;
+    padding-top: 20px;
     gap: 10px;
 }
 
@@ -102,4 +110,120 @@
 
 .progress .progress-fill.completed {
     background-color: var(--success-color);
+}
+
+/*-------------------------------------
+Responsive: sidebar becomes a compact sticky top bar
+--------------------------------------*/
+@media (max-width: 900px) {
+    .workflow {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        overflow: visible;
+        width: 100%;
+        height: auto;
+        padding: calc(env(safe-area-inset-top) + 10px) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+        border-bottom: 1px solid var(--border-color);
+        background-color: rgb(32 32 32 / 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        gap: 10px 0;
+    }
+
+    .workflow .header {
+        flex-basis: 100%;
+        min-height: 40px;
+        /* Room for the horizontal floating toolbar (4 × 40px buttons + gaps) */
+        padding: 0 190px 0 0;
+        border-bottom: none;
+        margin-bottom: 0;
+        gap: 12px;
+    }
+
+    .workflow .header h1 {
+        font-size: var(--text-l);
+        white-space: nowrap;
+    }
+
+    #logo {
+        width: 32px;
+        height: 32px;
+    }
+
+    .step {
+        flex-shrink: 0;
+        margin-top: 0;
+    }
+
+    .step-text {
+        display: none;
+    }
+
+    .connector {
+        flex: 1;
+        width: auto;
+        min-width: 8px;
+        max-width: 40px;
+        height: 1px;
+        margin: 0 4px;
+    }
+
+    .workflow .progress {
+        flex-direction: row;
+        align-items: center;
+        margin-top: 0;
+        margin-left: auto;
+        padding-top: 0;
+        padding-left: 16px;
+    }
+
+    .workflow .progress > p {
+        display: none;
+    }
+
+    .workflow .progress-container {
+        flex-direction: row-reverse;
+    }
+
+    .workflow .progress .progress-bar {
+        width: 120px;
+    }
+}
+
+@media (max-width: 480px) {
+    .workflow .header h1 {
+        font-size: var(--text-m);
+    }
+
+    .workflow .progress {
+        flex-basis: 100%;
+        margin-left: 0;
+        padding-left: 0;
+    }
+
+    .workflow .progress-container {
+        width: 100%;
+    }
+
+    .workflow .progress .progress-bar {
+        flex: 1;
+        width: auto;
+    }
+}
+
+@media (max-width: 400px) {
+    .workflow .header {
+        padding-right: 170px;
+    }
+}
+
+@media (max-width: 360px) {
+    /* Not enough room beside the toolbar: keep the logo, drop the name */
+    .workflow .header h1 {
+        display: none;
+    }
 }

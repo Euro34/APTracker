@@ -88,3 +88,31 @@
 .remove-btn:hover {
     background: rgba(200, 50, 50, 0.8);
 }
+
+/*-------------------------------------
+Responsive
+--------------------------------------*/
+@media (max-width: 700px) {
+    .preview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .upload-area {
+        height: 120px;
+        padding: 0 16px;
+        text-align: center;
+    }
+}
+
+@media (pointer: coarse) {
+    .remove-btn {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+@media (hover: none) {
+    .upload-area:hover {
+        background: none;
+    }
+}

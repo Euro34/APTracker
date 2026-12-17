@@ -198,11 +198,6 @@
                             <div class="card-number">3</div>
                             <h3 class="card-title">Reference object dimensions</h3>
                         </div>
-                        <div class="right">
-                            <p class="axis-legend x">x: red</p>
-                            <p class="axis-legend y">y: green</p>
-                            <p class="axis-legend z">z: blue</p>
-                        </div>
                     </div>
                     <div class="description">
                         Insert the dimensions of the reference object in the same unit as the desired output unit
@@ -210,15 +205,15 @@
                     <div class="card-content">
                         <div class="input-container">
                             <div class="input-group">
-                                <p for="ref-width">Width (x):</p>
+                                <p class="axis-label x" for="ref-width">Width (x):</p>
                                 <input type="number" id="ref-width" placeholder="Enter width">
                             </div>
                             <div class="input-group">
-                                <p for="ref-length">Length (y):</p>
+                                <p class="axis-label y" for="ref-length">Length (y):</p>
                                 <input type="number" id="ref-length" placeholder="Enter length">
                             </div>
                             <div class="input-group">
-                                <p for="ref-height">Height (z):</p>
+                                <p class="axis-label z" for="ref-height">Height (z):</p>
                                 <input type="number" id="ref-height" placeholder="Enter height">
                             </div>
                         </div> 
@@ -232,7 +227,7 @@
                             <h3 class="card-title">Mark reference object corners</h3>
                         </div>
                         <div class="right">
-                            <button id="open-referenceMarker">Reference Object Marker</button>
+                            <button id="open-referenceMarker">Corner Marker</button>
                         </div>
                     </div>
                     <div class="description">
@@ -280,7 +275,7 @@
                             <h3 class="card-title">Mark target object</h3>
                         </div>
                         <div class="right">
-                            <button id="open-targetMarker">Reference Object Marker</button>
+                            <button id="open-targetMarker">Target Marker</button>
                         </div>
                     </div>
                     <div class="description">
