@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Point2D } from '../core/Types'
 import { VideoState } from '../core/VideoState'
 import { PanZoom } from '../core/PanZoom';
+import { settings, axisColors, rgba, applyOrbitSpeeds, DIAGRAM_KEYS, actionForKey, isTypingTarget, keyLabel, type RefAction } from '../core/Settings';
 
 // Color handler
 function cornerColor(index: number): { r: number, g: number, b: number } {
@@ -35,7 +36,7 @@ class VideoManager {
 	private deleteBtn = this.viewPort.querySelector(".delete") as HTMLButtonElement;
 
 	private panZoom = new PanZoom(this.viewPort, this.container, this.video, [this.markOverlay, this.guideOverlay, this.boxOverlay]);
-	private readonly dotRadius = 3.5;
+	private get dotRadius() { return settings.get("markSize"); }
 
 	private dontUpdatePlayhead = false;
 	private isScrubbing = false;
@@ -49,6 +50,7 @@ class VideoManager {
 
 	constructor(state: VideoState) {
 		this.state = state;
+		settings.watch(["markSize", "axisXColor", "axisYColor", "axisZColor"], () => this.drawMarks(), false);
 
 		this.playBtn.addEventListener('click', () => this.togglePlay());
 		this.deleteBtn.addEventListener('click', () => this.deleteMark(this.selectedCorner));
@@ -108,6 +110,25 @@ class VideoManager {
 		this.drawGuideLines(null);
 	}
 	
+	// Keyboard shortcut actions handled by this viewport
+	public runAction(action: "playPause" | "prevFrame" | "nextFrame" | "deleteMark") {
+		if (!this.state.hasVideo) return;
+		switch (action) {
+			case "playPause": this.togglePlay(); break;
+			case "prevFrame": this.stepFrames(-settings.get("frameStep")); break;
+			case "nextFrame": this.stepFrames(settings.get("frameStep")); break;
+			case "deleteMark": this.deleteMark(this.selectedCorner); break;
+		}
+	}
+
+	private stepFrames(delta: number) {
+		this.pause();
+		const current = this.state.frameAtTime(this.video.currentTime);
+		const frame = Math.min(Math.max(current + delta, this.state.startFrame), this.state.endFrame);
+		const time = this.state.timeAtFrame(frame);
+		if (Number.isFinite(time)) this.video.currentTime = time;
+	}
+
 	private togglePlay() {
 		if (!this.state.hasVideo) return;
 		if (this.video.paused) {
@@ -233,11 +254,7 @@ class VideoManager {
 			[[0,4],[1,5],[2,6],[3,7]], // Z axis — bit 2
 		];
 
-		const AXIS_COLORS = [
-			'rgba(255,0,0,',
-			'rgba(0,255,0,',
-			'rgba(0,120,255,',
-		];
+		const AXIS_COLORS = axisColors();
 
 		type Vec3 = [number, number, number]; // homogeneous 2D point/line
 
@@ -310,7 +327,7 @@ class VideoManager {
 					ctx.beginPath();
 					ctx.moveTo(p1.x * W, p1.y * H);
 					ctx.lineTo(p2.x * W, p2.y * H);
-					ctx.strokeStyle = `${colorBase}0.7)`;
+					ctx.strokeStyle = rgba(colorBase, 0.7);
 					ctx.lineWidth = 0.8 * S;
 					ctx.setLineDash([6 * S, 4 * S]);
 					ctx.stroke();
@@ -353,7 +370,7 @@ class VideoManager {
 				ctx.beginPath();
 				ctx.moveTo(from.x, from.y);
 				ctx.lineTo(exit.x, exit.y);
-				ctx.strokeStyle = `${colorBase}0.5)`;
+				ctx.strokeStyle = rgba(colorBase, 0.5);
 				ctx.lineWidth = 1 * S;
 				ctx.setLineDash([6 * S, 4 * S]);
 				ctx.stroke();
@@ -364,7 +381,7 @@ class VideoManager {
 				ctx.beginPath();
 				ctx.moveTo(p1.x * W, p1.y * H);
 				ctx.lineTo(p2.x * W, p2.y * H);
-				ctx.strokeStyle = `${colorBase}0.7)`;
+				ctx.strokeStyle = rgba(colorBase, 0.7);
 				ctx.lineWidth = 1 * S;
 				ctx.setLineDash([]); // solid line
 				ctx.stroke();
@@ -391,10 +408,11 @@ class VideoManager {
 		ctx.lineWidth = S;
 		
 		// x-axis
+		const [ax, ay, az] = axisColors();
 		const axes: [number, string][] = [
-			[1, 'rgba(255,0,0,0.3)'],
-			[2, 'rgba(0,255,0,0.3)'],
-			[4, 'rgba(0,0,255,0.3)'],
+			[1, rgba(ax, 0.3)],
+			[2, rgba(ay, 0.3)],
+			[4, rgba(az, 0.3)],
 		];
 
 		const px = pos.x * W;
@@ -466,6 +484,8 @@ class Ref3DWidget {
 			this.renderer.setSize(w, h);
 			this.render();
 		}).observe(container);
+
+		settings.watch(DIAGRAM_KEYS, () => { if (this.W > 0) this.render(); }, false);
 	}
 
     cornerPosition(index: number, w: number, l: number, h: number): THREE.Vector3 {
@@ -505,7 +525,7 @@ class Ref3DWidget {
 		const maxDim = Math.max(width, length, height, 1);
  
 		const scene = new THREE.Scene();
-		scene.background = new THREE.Color(0x1a1a2e);
+		scene.background = new THREE.Color(settings.get("diagramBackground"));
  
 		const camera = new THREE.PerspectiveCamera(30, this.W / this.H, 0.1, 1000);
 		camera.up.set(0, 0, 1);
@@ -513,6 +533,7 @@ class Ref3DWidget {
 		camera.lookAt(width / 2, length / 2, height / 2);
  
 		this.controls = new OrbitControls(camera, this.renderer.domElement);
+		applyOrbitSpeeds(this.controls);
 		this.controls.target.set(width / 2, length / 2, height / 2);
 		camera.up.set(0, 0, 1);
 		this.controls.update();
@@ -523,7 +544,7 @@ class Ref3DWidget {
 			Math.max(Math.abs(height), 0.001),
 		);
 		const boxMat = new THREE.MeshPhongMaterial({
-			color: 0x4fc3f7,
+			color: settings.get("referenceColor"),
 			opacity: 0.18,
 			transparent: true,
 		});
@@ -541,10 +562,11 @@ class Ref3DWidget {
 		const arrowLength = maxDim * 0.8;
 		const headLength  = arrowLength * 0.2;
 		const headWidth   = arrowLength * 0.15;
-		const arrowDefs: [THREE.Vector3, number][] = [
-			[new THREE.Vector3(1, 0, 0), 0xff4444],
-			[new THREE.Vector3(0, 1, 0), 0x44ff44],
-			[new THREE.Vector3(0, 0, 1), 0x4444ff],
+		const [ax, ay, az] = axisColors();
+		const arrowDefs: [THREE.Vector3, string][] = [
+			[new THREE.Vector3(1, 0, 0), ax],
+			[new THREE.Vector3(0, 1, 0), ay],
+			[new THREE.Vector3(0, 0, 1), az],
 		];
 		for (const [dir, color] of arrowDefs) {
 			scene.add(new THREE.ArrowHelper(
@@ -645,6 +667,54 @@ export class ReferenceMarker {
 		this.vidBBtn.addEventListener('click', () => this.selectVideo('b'));
 		this.vidBBtn.setAttribute("disabled", "true");
 		this.vidBBtn.classList.add("disabled");
+
+		window.addEventListener("keydown", (e) => this.onKey(e));
+		settings.watch(["refKeys"], () => this.updateKeyTooltips());
+	}
+
+	private onKey(e: KeyboardEvent) {
+		if (!this.refMarker.classList.contains("active") || e.metaKey || e.ctrlKey || e.altKey) return;
+		// A modal (info / settings) or the frame-extraction overlay is on top
+		if (document.querySelector("dialog[open]") || document.querySelector("#loading-screen.active.show")) return;
+		if (isTypingTarget(e.target)) return;
+		const action = actionForKey(settings.get("refKeys"), e.key);
+		if (!action) return;
+		e.preventDefault();
+		// Keep Space from also clicking whatever button has focus
+		(document.activeElement as HTMLElement | null)?.blur();
+
+		const corners = this.cornerBtn.length;
+		if (action === "switchCamera") {
+			const other = this.vidABtn.classList.contains("active") ? "b" : "a";
+			if ((other === "a" ? this.stateA : this.stateB).hasVideo) this.selectVideo(other);
+		} else if (action === "prevCorner" || action === "nextCorner") {
+			const step = action === "nextCorner" ? 1 : corners - 1;
+			this.selectCorner((this.selectedCornerIndex() + step) % corners);
+		} else if (action.startsWith("corner")) {
+			this.selectCorner(Number(action.slice(6)) - 1);
+		} else {
+			this.videoManager.runAction(action as "playPause" | "prevFrame" | "nextFrame" | "deleteMark");
+		}
+	}
+
+	private selectedCornerIndex(): number {
+		return Math.max(0, Array.from(this.cornerBtn).findIndex(btn => btn.classList.contains("selected")));
+	}
+
+	// Button tooltips name the current keys
+	private updateKeyTooltips() {
+		const keys = settings.get("refKeys");
+		const tip = (el: Element | null, text: string, action: RefAction) => {
+			if (!el) return;
+			const k = keys[action].map(keyLabel).join(" / ");
+			(el as HTMLElement).title = k ? `${text} (${k})` : text;
+		};
+		const q = (sel: string) => this.refMarker.querySelector(sel);
+		tip(q(".player .play"), "Play/Pause", "playPause");
+		tip(q(".delete"), "Delete mark", "deleteMark");
+		tip(this.vidABtn, "Camera A", "switchCamera");
+		tip(this.vidBBtn, "Camera B", "switchCamera");
+		this.cornerBtn.forEach((btn, i) => tip(btn, btn.textContent ?? "", `corner${i + 1}` as RefAction));
 	}
 
 	private syncButtonStates() {

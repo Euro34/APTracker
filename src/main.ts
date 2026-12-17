@@ -13,6 +13,7 @@ import { triangulateAll, resultTimes, resultRange } from "./core/Triangulation";
 import { TableViewer } from "./Module/table_viewer";
 import { Visualizer3D } from "./Module/visualizer";
 import { InfoViewer } from "./Module/info";
+import { SettingsViewer } from "./Module/settings";
 
 const version = 1;
 
@@ -56,6 +57,7 @@ class APTracker {
     public tableViewer = new TableViewer();
     public visualizer = new Visualizer3D();
     public info = new InfoViewer();
+    public settingsViewer = new SettingsViewer(() => this.states.some((s) => s.hasVideo));
     public result: (Point3D | null)[] = [];
     // True when inputs changed after the current result was computed/imported
     private isResultStale = false;
@@ -79,9 +81,6 @@ class APTracker {
         document.getElementById("table")!.addEventListener("click", () => this.viewTable());
         document.getElementById("visualize")!.addEventListener("click", () => this.visualize());
 
-        // DEBUG PURPOSE
-        document.getElementById("setting")!.addEventListener("click", () => this.output());
-
         this.states.forEach((state) => {
             state.addEventListener("onUpload", () => this.updateUploadStatus());
             state.addEventListener("timestampsChange", () => this.updateSyncStatus());
@@ -97,12 +96,6 @@ class APTracker {
         this.updateSyncStatus();
         this.updateRefMarkerStatus();
         this.updateTargetMarkerStatus()
-    }
-
-    private output() {
-        this.states.forEach((state, idx) => {
-            console.log((idx+1) + "\n" + state.toString());
-        })
     }
 
     private updateUploadStatus() {

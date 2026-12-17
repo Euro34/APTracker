@@ -1,5 +1,6 @@
 import { fitTrend, type TrendType } from "../core/Trendline";
 import { dateFormat } from "./helper";
+import { settings, wheelZoomFactor } from "../core/Settings";
 
 export type ResultRow = { t: number; x: number; y: number; z: number };
 type Axis = keyof ResultRow;
@@ -70,6 +71,8 @@ export class TableViewer {
 			if (!this.pan) this.setHovered(this.pointAt(e), true);
 		});
 		this.bindZoomPan();
+		// The plot reads the accent color from CSS when it draws
+		settings.watch(["accentColor"], () => this.renderPlot(), false);
 		this.canvas.addEventListener("mouseleave", () => {
 			if (!this.pan) this.setHovered(null);
 		});
@@ -141,7 +144,7 @@ export class TableViewer {
 
 			const v = this.view;
 			const span = v.x1 - v.x0;
-			const factor = -e.deltaY / 1000 + 1;
+			const factor = wheelZoomFactor(e.deltaY);
 			const newSpan = Math.min(Math.max(span / factor, 1 / TableViewer.MAX_ZOOM), 1);
 			const ratio = newSpan / span;
 			const ax = v.x0 + fx * span;

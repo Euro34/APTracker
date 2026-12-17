@@ -2,6 +2,7 @@ import { Point2D } from "../core/Types";
 import { VideoState } from "../core/VideoState";
 import { PanZoom } from "../core/PanZoom";
 import { captureGrayFrame, trackPoint } from "../core/AutoTrack";
+import { settings, actionForKey, isTypingTarget, keyLabel, rgba, type TargetAction } from "../core/Settings";
 
 class VideoManager {
 	private autoTrack = document.getElementById("auto-Track") as HTMLButtonElement;
@@ -22,7 +23,7 @@ class VideoManager {
     private deleteBtn = this.viewPort.querySelector(".delete") as HTMLButtonElement;
 	
     private panZoom = new PanZoom(this.viewPort, this.container, this.video, [this.markOverlay]);
-	private readonly dotRadius = 3.5;
+	private get dotRadius() { return settings.get("markSize"); }
 	
 	private dontUpdatePlayhead = false;
 	private isContinuoslyTrack = false;
@@ -42,9 +43,11 @@ class VideoManager {
     constructor(state: VideoState) {
         this.state = state;
 		
-		this.viewPort.querySelector(".back")!.addEventListener("click", () => this.seekBack());
+		// Buttons and keys move by the "Frame step" setting; tracking and auto forwarding always move 1 frame
+		this.viewPort.querySelector(".back")!.addEventListener("click", () => this.stepFrames(-settings.get("frameStep")));
         this.playBtn.addEventListener('click', () => this.togglePlay());
-		this.viewPort.querySelector(".forward")!.addEventListener("click", () => this.seekForward());
+		this.viewPort.querySelector(".forward")!.addEventListener("click", () => this.stepFrames(settings.get("frameStep")));
+		settings.watch(["markSize", "targetMarkColor"], () => this.drawMarks(), false);
 		this.deleteBtn.addEventListener('click', () => this.deleteMark(this.selectedFrame));
 
 		this.video.addEventListener('timeupdate', () => this.updatePlayhead());
@@ -162,8 +165,21 @@ class VideoManager {
 		this.updatePlayhead();
 	}
 
-	private seekBack() { this.seekToFrame(this.currentFrame - 1); }
 	private seekForward() { this.seekToFrame(this.currentFrame + 1); }
+	private stepFrames(delta: number) { this.seekToFrame(this.currentFrame + delta); }
+
+	// Keyboard shortcut actions handled by this viewport
+	public runAction(action: TargetAction) {
+		if (!this.state.hasVideo) return;
+		switch (action) {
+			case "playPause": this.togglePlay(); break;
+			case "prevFrame": this.pause(); this.stepFrames(-settings.get("frameStep")); break;
+			case "nextFrame": this.pause(); this.stepFrames(settings.get("frameStep")); break;
+			case "deleteMark": this.deleteMark(this.selectedFrame); break;
+			case "autoTrack": this.autoTrack.click(); break;
+			case "toggleAutoForward": this.autoForwardBtn.click(); break;
+		}
+	}
 
 	public seekToFrame(frame: number) {
 		if (!this.state.hasVideo) return;
@@ -258,7 +274,7 @@ class VideoManager {
 
 			ctx.beginPath();
 			ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-			ctx.fillStyle = `rgba(250,250,250,${opacity})`;
+			ctx.fillStyle = rgba(settings.get("targetMarkColor"), opacity);
 			ctx.fill();
 
 			ctx.beginPath();
@@ -368,6 +384,9 @@ export class TargetMarker {
 			this.updateCard();
 		});
 
+		window.addEventListener("keydown", (e) => this.onKey(e));
+		settings.watch(["targetKeys"], () => this.updateKeyTooltips());
+
         this.vidABtn.addEventListener('click', () => this.selectVideo('a'));
 		this.vidABtn.setAttribute("disabled", "true");
 		this.vidABtn.classList.add("disabled");
@@ -375,6 +394,42 @@ export class TargetMarker {
 		this.vidBBtn.setAttribute("disabled", "true");
 		this.vidBBtn.classList.add("disabled");
     }
+
+    private onKey(e: KeyboardEvent) {
+		if (!this.targetMarker.classList.contains("active") || e.metaKey || e.ctrlKey || e.altKey) return;
+		// A modal (info / settings) or the frame-extraction overlay is on top
+		if (document.querySelector("dialog[open]") || document.querySelector("#loading-screen.active.show")) return;
+		if (isTypingTarget(e.target)) return;
+		const action = actionForKey(settings.get("targetKeys"), e.key);
+		if (!action) return;
+		e.preventDefault();
+		// Keep Space from also clicking whatever button has focus
+		(document.activeElement as HTMLElement | null)?.blur();
+
+		if (action === "switchCamera") {
+			const other = this.vidABtn.classList.contains("active") ? "b" : "a";
+			if ((other === "a" ? this.stateA : this.stateB).hasVideo) this.selectVideo(other);
+		} else {
+			this.videoManager.runAction(action);
+		}
+	}
+
+	// Button tooltips name the current keys
+	private updateKeyTooltips() {
+		const keys = settings.get("targetKeys");
+		const tip = (el: Element | null, text: string, action: TargetAction) => {
+			if (!el) return;
+			const k = keys[action].map(keyLabel).join(" / ");
+			(el as HTMLElement).title = k ? `${text} (${k})` : text;
+		};
+		const q = (sel: string) => this.targetMarker.querySelector(sel);
+		tip(q(".player .back"), "Previous frame", "prevFrame");
+		tip(q(".player .play"), "Play/Pause", "playPause");
+		tip(q(".player .forward"), "Next frame", "nextFrame");
+		tip(q(".delete"), "Delete mark", "deleteMark");
+		tip(q("#auto-Track"), "Track the target from the previous frame", "autoTrack");
+		tip(q("#auto-forward"), "Forward by 1 frame after marking", "toggleAutoForward");
+	}
 
     private syncButtonStates() {
 		this.vidABtn.toggleAttribute('disabled', !this.stateA.hasVideo);

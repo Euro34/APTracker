@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { settings } from "../core/Settings";
 
 // Radius of the rounded edges/corners, as a fraction of the cube's side
 const BEVEL = 0.16;
@@ -6,7 +7,8 @@ const FLAT = 1 - 2 * BEVEL;
 const INSET = 0.5 - BEVEL;
 
 const BASE_COLOR = 0x4a4a4a;
-const HOVER_COLOR = 0x3bbb8e;
+// Hovered edges/corners use the accent color from Settings
+const hoverColor = () => settings.get("accentColor");
 const FACE_HOVER_TINT = 0x9fe8cf;
 
 // Orientation cube drawn in its own small canvas, styled after CAD view cubes
@@ -18,6 +20,7 @@ export class ViewCube {
 	private pieces: THREE.Mesh[] = [];
 	private raycaster = new THREE.Raycaster();
 	private hovered: THREE.Mesh | null = null;
+	private arrows: THREE.ArrowHelper[] = [];
 
 	public onSelect: ((dir: THREE.Vector3) => void) | null = null;
 
@@ -40,8 +43,10 @@ export class ViewCube {
 
 		// Axis tripod from the front-left-bottom corner, same colours as the main scene
 		const origin = new THREE.Vector3(-0.5, -0.5, -0.5);
-		for (const [dir, color] of [[[1, 0, 0], 0xff4444], [[0, 1, 0], 0x44ff44], [[0, 0, 1], 0x4488ff]] as const) {
-			this.scene.add(new THREE.ArrowHelper(new THREE.Vector3(...dir), origin, 1.25, color, 0.18, 0.1));
+		for (const dir of [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as const) {
+			const arrow = new THREE.ArrowHelper(new THREE.Vector3(...dir), origin, 1.25, 0xffffff, 0.18, 0.1);
+			this.arrows.push(arrow);
+			this.scene.add(arrow);
 		}
 
 		const canvas = this.renderer.domElement;
@@ -53,6 +58,10 @@ export class ViewCube {
 		});
 
 		new ResizeObserver(() => this.resize()).observe(container);
+	}
+
+	public setAxisColors(colors: THREE.ColorRepresentation[]) {
+		this.arrows.forEach((a, i) => a.setColor(colors[i]));
 	}
 
 	// 6 flat, labelled squares; each plane is oriented so its text reads upright
@@ -167,7 +176,7 @@ export class ViewCube {
 	private paint(piece: THREE.Mesh, hover: boolean) {
 		const mat = piece.material as THREE.MeshLambertMaterial;
 		if (piece.userData.isFace) mat.color.set(hover ? FACE_HOVER_TINT : 0xffffff);
-		else mat.color.set(hover ? HOVER_COLOR : BASE_COLOR);
+		else mat.color.set(hover ? hoverColor() : BASE_COLOR);
 	}
 }
 

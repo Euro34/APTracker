@@ -27,13 +27,14 @@
         <link rel="stylesheet" href="src/assets/css/table_viewer.css">
         <link rel="stylesheet" href="src/assets/css/visualizer.css">
         <link rel="stylesheet" href="src/assets/css/info.css">
+        <link rel="stylesheet" href="src/assets/css/settings.css">
 
         <!-- Title -->
         <title>AP Tracker</title>
     </head>
     <body>
         <div class="floating-toolbar">
-            <button id="setting" title="Setting"><img id="setting-icon" src="src/assets/glyph/setting.svg" alt="Setting"></button>
+            <button id="setting" title="Settings"><img id="setting-icon" src="src/assets/glyph/setting.svg" alt="Setting"></button>
             <button id="info" title="Information"><img id="info-icon" src="src/assets/glyph/info.svg" alt="Info"></button>
             <button id="import" title="Import"><img id="import-icon" src="src/assets/glyph/import.svg" alt="Import"></button>
             <button id="export" title="Export"><img id="export-icon" src="src/assets/glyph/export.svg" alt="Export"></button>
@@ -198,9 +199,9 @@
                             <h3 class="card-title">Reference object dimensions</h3>
                         </div>
                         <div class="right">
-                            <p>x = red</p>
-                            <p>y = green</p>
-                            <p>z = blue</p>
+                            <p class="axis-legend x">x: red</p>
+                            <p class="axis-legend y">y: green</p>
+                            <p class="axis-legend z">z: blue</p>
                         </div>
                     </div>
                     <div class="description">
@@ -357,6 +358,7 @@
                 </div>
             </div>
             <div class="editor-actions">
+                <button data-settings-category="keyboard" title="Settings: keyboard shortcuts"><img src="src/assets/glyph/setting.svg" alt="Settings"></button>
                 <button id="info-sync-editor" title="Information"><img src="src/assets/glyph/info.svg" alt="Info"></button>
                 <button id="close-sync-editor" class="close" title="Close"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
             </div>
@@ -466,6 +468,7 @@
     </div>
     <div class="ReferenceMarker" id="ReferenceMarker">
         <div class="editor-actions">
+            <button data-settings-category="keyboard" title="Settings: keyboard shortcuts"><img src="src/assets/glyph/setting.svg" alt="Settings"></button>
             <button id="info-referenceMarker" title="Information"><img src="src/assets/glyph/info.svg" alt="Info"></button>
             <button id="close-referenceMarker" class="close" title="Close"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
         </div>
@@ -518,6 +521,7 @@
     </div>
     <div class="TargetMarker" id="TargetMarker">
         <div class="editor-actions">
+            <button data-settings-category="keyboard" title="Settings: keyboard shortcuts"><img src="src/assets/glyph/setting.svg" alt="Settings"></button>
             <button id="info-targetMarker" title="Information"><img src="src/assets/glyph/info.svg" alt="Info"></button>
             <button id="close-targetMarker" class="close" title="Close"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
         </div>
@@ -721,6 +725,7 @@
         <div class="viz-chip" id="viz-chip"></div>
 
         <div class="editor-actions">
+            <button data-settings-category="visualizer" title="Settings: 3D Visualizer"><img src="src/assets/glyph/setting.svg" alt="Settings"></button>
             <button id="info-visualizer" title="Information"><img src="src/assets/glyph/info.svg" alt="Info"></button>
             <button id="close-visualizer" class="close" title="Close"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
         </div>
@@ -778,6 +783,25 @@
                     <p class="info-footer">Full documentation, including how the math works: <a href="https://github.com/euro34/APTracker#readme" target="_blank" rel="noopener">README on GitHub</a></p>
                 </div>
             </div>
+        </div>
+    </dialog>
+
+    <dialog class="SettingsViewer" id="SettingsViewer" aria-labelledby="settings-title">
+        <div class="settings-frame">
+            <div class="settings-header">
+                <h2 id="settings-title">Settings</h2>
+                <div class="settings-header-actions">
+                    <button id="reset-all-settings" class="settings-reset-all" title="Reset every setting to its default">Reset all</button>
+                    <div class="editor-actions">
+                        <button id="close-settings" class="close" title="Close (Esc)"><img src="src/assets/glyph/cross.svg" alt="Close"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-main">
+                <nav class="settings-nav" aria-label="Settings categories"></nav>
+                <div class="settings-body"></div>
+            </div>
+            <p class="settings-footnote">Changes apply immediately and are saved in this browser.</p>
         </div>
     </dialog>
 

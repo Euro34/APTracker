@@ -8,6 +8,7 @@ import { Point3D } from "../core/Types";
 import { ReferenceObject } from "../core/ReferenceObject";
 import { poseFromProjection, pixelRay, type CameraPose } from "../core/CameraPose";
 import { ViewCube } from "./view_cube";
+import { settings, actionForKey, isTypingTarget, keyLabel, axisColors, type VizAction } from "../core/Settings";
 
 export interface VisualizerData {
 	// One entry per master frame, null where no position could be triangulated
@@ -21,21 +22,8 @@ export interface VisualizerData {
 	projections: (Matrix | null)[];
 }
 
-// TODO(settings): keybindings and the frame-step size must be customizable from the Settings page
-// (not built yet). Read them from a settings store instead of these DEFAULT_KEYS / FRAME_STEP constants.
-const DEFAULT_KEYS = {
-	playPause: [" "],
-	prevFrame: ["ArrowLeft"],
-	nextFrame: ["ArrowRight"],
-	toStart: ["["],
-	toEnd: ["]"],
-	slower: [","],
-	faster: ["."],
-	fit: ["f", "F"],
-	exitCameraView: ["Escape"],
-} as const;
-type KeyAction = keyof typeof DEFAULT_KEYS;
-const FRAME_STEP = 1;
+// Keybindings, frame step, colors and navigation sensitivity come from the Settings store
+const frameStep = () => settings.get("frameStep");
 
 interface Frame {
 	t: number;
@@ -73,9 +61,7 @@ interface CameraAnim {
 }
 
 const Z_UP = new THREE.Vector3(0, 0, 1);
-const ANIM_MS = 450;
-const CAMERA_COLORS = [0x9acbff, 0xf0a35e];
-const AXIS_COLORS = [0xff4444, 0x44ff44, 0x4488ff];
+const animMs = () => (settings.get("reduceMotion") ? 0 : 450);
 const AXIS_WIDTH_PX = 2.5;
 const AXIS_OPACITY = 0.75;
 const AXIS_NEG_OPACITY = 0.2;
@@ -83,7 +69,6 @@ const TRAIL_PLAYED_WIDTH_PX = 2;
 const TRAIL_UPCOMING_WIDTH_PX = 2.5;
 const TRAIL_GAP_WIDTH_PX = 1.5;
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2, 4];
-const DEFAULT_FOV = 45;
 const FOV_MIN = 15;
 const FOV_MAX = 120;
 
@@ -118,7 +103,7 @@ export class Visualizer3D {
 	// three.js
 	private renderer = new THREE.WebGLRenderer({ antialias: true });
 	private scene = new THREE.Scene();
-	private camera = new THREE.PerspectiveCamera(DEFAULT_FOV, 1, 0.01, 1000);
+	private camera = new THREE.PerspectiveCamera(settings.get("vizDefaultFov"), 1, 0.01, 1000);
 	private controls: OrbitControls;
 	private viewCube: ViewCube;
 	private raycaster = new THREE.Raycaster();
@@ -144,6 +129,7 @@ export class Visualizer3D {
 
 	// Data
 	private source: unknown = null;
+	private data: VisualizerData | null = null;
 	private frames: Frame[] = [];
 	private prevRep = new Int32Array(0);
 	private nextRep = new Int32Array(0);
@@ -155,7 +141,7 @@ export class Visualizer3D {
 	private simTime = 0;
 	private playing = false;
 	private speed = 1;
-	private interpolate = true;
+	private interpolate = settings.get("vizInterpolateDefault");
 	private follow = false;
 	private radius = 0.03;
 	private lastBallPos: THREE.Vector3 | null = null;
@@ -164,7 +150,7 @@ export class Visualizer3D {
 	private anim: CameraAnim | null = null;
 	// Vertical FOV (degrees) of the free camera, set by the panel slider.
 	// Camera A/B views use the real camera's lens instead and return to this on exit
-	private userFov = DEFAULT_FOV;
+	private userFov = settings.get("vizDefaultFov");
 	private cameraView: { name: string } | null = null;
 	private pointerDown: { x: number; y: number } | null = null;
 
@@ -175,7 +161,7 @@ export class Visualizer3D {
 		this.renderer.setPixelRatio(window.devicePixelRatio);
 		this.viewport.appendChild(this.renderer.domElement);
 
-		this.scene.background = new THREE.Color(0x171717);
+		this.scene.background = new THREE.Color(settings.get("vizBackground"));
 		this.camera.up.copy(Z_UP);
 		this.camera.position.set(2, -3, 2);
 		this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -213,6 +199,76 @@ export class Visualizer3D {
 		this.bindPlayer();
 		this.bindPicking();
 		window.addEventListener("keydown", (e) => this.onKey(e));
+		this.bindSettings();
+	}
+
+	// settings
+
+	private bindSettings() {
+		settings.watch(["vizBackground"], () => {
+			(this.scene.background as THREE.Color).set(settings.get("vizBackground"));
+		});
+		// Colors baked into scene objects: rebuild the scene
+		settings.watch(["axisXColor", "axisYColor", "axisZColor", "gridColor", "referenceColor", "cameraAColor", "cameraBColor"], () => {
+			this.viewCube.setAxisColors(axisColors());
+			if (this.data) this.buildScene(this.data);
+		});
+		settings.watch(["accentColor"], () => this.drawTrack(), false);
+		settings.watch(["orbitRotateSpeed", "orbitZoomSpeed", "orbitPanSpeed", "orbitDamping"], () => {
+			this.controls.rotateSpeed = settings.get("orbitRotateSpeed");
+			this.controls.zoomSpeed = settings.get("orbitZoomSpeed");
+			this.controls.panSpeed = settings.get("orbitPanSpeed");
+			this.controls.enableDamping = settings.get("orbitDamping");
+		});
+		settings.watch(["vizShowHud"], () => {
+			document.getElementById("viz-hud")!.classList.toggle("hidden", !settings.get("vizShowHud"));
+		});
+		settings.watch(["vizShowViewCube"], () => {
+			document.getElementById("viz-view-cube")!.classList.toggle("hidden", !settings.get("vizShowViewCube"));
+		});
+		// Defaults also apply straight away, so changing them while the visualizer is open shows the effect
+		settings.watch(["vizDefaultFov"], () => this.setUserFov(settings.get("vizDefaultFov")), false);
+		settings.watch(["vizDefaultSpeed"], () => this.setSpeed(settings.get("vizDefaultSpeed")));
+		settings.watch(["vizInterpolateDefault"], () => this.setInterpolate(settings.get("vizInterpolateDefault")));
+		settings.watch(["vizKeys"], () => this.updateKeyTooltips());
+	}
+
+	// Button tooltips name the current keys
+	private updateKeyTooltips() {
+		const keys = settings.get("vizKeys");
+		const tip = (el: Element | null, text: string, action: VizAction) => {
+			if (!el) return;
+			const k = keys[action].map(keyLabel).join(" / ");
+			(el as HTMLElement).title = k ? `${text} (${k})` : text;
+		};
+		const q = (sel: string) => this.root.querySelector(`.viz-player ${sel}`);
+		tip(q(".to-start"), "Start", "toStart");
+		tip(q(".back"), "Previous frame", "prevFrame");
+		tip(q(".play"), "Play/Pause", "playPause");
+		tip(q(".forward"), "Next frame", "nextFrame");
+		tip(q(".to-end"), "End", "toEnd");
+		tip(document.getElementById("viz-fit"), "Fit", "fit");
+		const slower = keys.slower.map(keyLabel).join("/");
+		const faster = keys.faster.map(keyLabel).join("/");
+		this.speedSelect.title = slower || faster ? `Playback speed (${[slower, faster].filter(Boolean).join(" / ")})` : "Playback speed";
+		this.updateCollapseTitle();
+	}
+
+	private updateCollapseTitle() {
+		const btn = document.getElementById("viz-collapse")!;
+		const k = settings.get("vizKeys").togglePanel.map(keyLabel).join(" / ");
+		const text = this.panel.classList.contains("collapsed") ? "Show panel" : "Hide panel";
+		btn.title = k ? `${text} (${k})` : text;
+	}
+
+	private setSpeed(v: number) {
+		this.speed = v;
+		this.speedSelect.value = String(v);
+	}
+
+	private setInterpolate(on: boolean) {
+		this.interpolate = on;
+		this.interpBtn.classList.toggle("active", on);
 	}
 
 	// open / close
@@ -220,6 +276,7 @@ export class Visualizer3D {
 	public open(data: VisualizerData) {
 		const sameSource = data.result === this.source;
 		this.source = data.result;
+		this.data = data;
 		this.root.classList.add("active");
 		this.resize();
 
@@ -230,6 +287,8 @@ export class Visualizer3D {
 			this.radius = this.dataSize * 0.03;
 			this.simTime = this.frames[0]?.t ?? 0;
 			this.playing = false;
+			this.setSpeed(settings.get("vizDefaultSpeed"));
+			this.setInterpolate(settings.get("vizInterpolateDefault"));
 			this.exitCameraView(false);
 			this.resetCamera();
 		}
@@ -329,7 +388,7 @@ export class Visualizer3D {
 		// Reference object at its real dimensions: corners land exactly on ReferenceObject.corners_list
 		if (ref && ref.width > 0 && ref.length > 0 && ref.height > 0) {
 			const geo = new THREE.BoxGeometry(ref.width, ref.length, ref.height);
-			const box = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.16, depthWrite: false }));
+			const box = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: settings.get("referenceColor"), transparent: true, opacity: 0.16, depthWrite: false }));
 			const edges = new THREE.LineSegments(
 				new THREE.EdgesGeometry(geo),
 				new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }),
@@ -346,7 +405,8 @@ export class Visualizer3D {
 			if (!P) return;
 			const pose = poseFromProjection(P);
 			if (!pose) return;
-			const gizmo = buildCameraGizmo(pose, i === 0 ? "A" : "B", CAMERA_COLORS[i], center);
+			const color = new THREE.Color(settings.get(i === 0 ? "cameraAColor" : "cameraBColor")).getHex();
+			const gizmo = buildCameraGizmo(pose, i === 0 ? "A" : "B", color, center);
 			this.gizmos.push(gizmo);
 			this.layers.cameras.add(gizmo.group);
 			sceneBox.expandByPoint(new THREE.Vector3(...pose.center));
@@ -360,8 +420,9 @@ export class Visualizer3D {
 		);
 		const axisLen = Math.max(reach * 1.15, size * 0.3);
 		const headLen = axisLen * 0.05;
+		const axisHex = axisColors().map((c) => new THREE.Color(c).getHex());
 		["x", "y", "z"].forEach((label, i) => {
-			const color = AXIS_COLORS[i];
+			const color = axisHex[i];
 			const dir = new THREE.Vector3().setComponent(i, 1);
 			const shaftEnd = dir.clone().multiplyScalar(axisLen - headLen);
 			const negEnd = dir.clone().multiplyScalar(-axisLen);
@@ -394,7 +455,10 @@ export class Visualizer3D {
 			Math.abs(sceneBox.min.y - cy), Math.abs(sceneBox.max.y - cy),
 		);
 		const divisions = Math.min(400, 2 * (Math.ceil(half / step) + 2));
-		const grid = new THREE.GridHelper(divisions * step, divisions, 0x3a3a3a, 0x2a2a2a);
+		// Lines through the origin a little brighter than the rest
+		const gridColor = new THREE.Color(settings.get("gridColor"));
+		const gridCenter = gridColor.clone().offsetHSL(0, 0, 0.06);
+		const grid = new THREE.GridHelper(divisions * step, divisions, gridCenter, gridColor);
 		grid.rotation.x = Math.PI / 2;
 		grid.position.set(cx, cy, 0);
 		this.layers.grid.add(grid);
@@ -698,7 +762,7 @@ export class Visualizer3D {
 		// Flush leftover damping so the orbit doesn't drift after the move
 		this.controls.enableDamping = false;
 		this.controls.update();
-		this.controls.enableDamping = true;
+		this.controls.enableDamping = settings.get("orbitDamping");
 
 		this.anim = {
 			fromPos: this.camera.position.clone(),
@@ -717,7 +781,8 @@ export class Visualizer3D {
 
 	private stepAnim(now: number) {
 		const a = this.anim!;
-		const raw = Math.min(1, (now - a.start) / ANIM_MS);
+		const ms = animMs();
+		const raw = ms > 0 ? Math.min(1, (now - a.start) / ms) : 1;
 		const k = raw < 0.5 ? 4 * raw ** 3 : 1 - (-2 * raw + 2) ** 3 / 2;
 
 		// Swing around the target instead of cutting through it
@@ -794,12 +859,7 @@ export class Visualizer3D {
 
 	private bindPanel() {
 		document.getElementById("close-visualizer")!.addEventListener("click", () => this.close());
-		document.getElementById("viz-collapse")!.addEventListener("click", (e) => {
-			const collapsed = this.panel.classList.toggle("collapsed");
-			const btn = e.currentTarget as HTMLButtonElement;
-			btn.textContent = collapsed ? "›" : "‹";
-			btn.title = collapsed ? "Show panel" : "Hide panel";
-		});
+		document.getElementById("viz-collapse")!.addEventListener("click", () => this.togglePanel());
 
 		this.root.querySelectorAll<HTMLButtonElement>("#viz-layers .viz-toggle").forEach((btn) => {
 			btn.addEventListener("click", () => {
@@ -808,9 +868,7 @@ export class Visualizer3D {
 			});
 		});
 
-		this.interpBtn.addEventListener("click", () => {
-			this.interpolate = this.interpBtn.classList.toggle("active");
-		});
+		this.interpBtn.addEventListener("click", () => this.setInterpolate(!this.interpolate));
 		this.followBtn.addEventListener("click", () => {
 			this.follow = this.followBtn.classList.toggle("active");
 		});
@@ -845,6 +903,12 @@ export class Visualizer3D {
 		this.setUserFov(this.userFov);
 	}
 
+	private togglePanel() {
+		const collapsed = this.panel.classList.toggle("collapsed");
+		document.getElementById("viz-collapse")!.textContent = collapsed ? "›" : "‹";
+		this.updateCollapseTitle();
+	}
+
 	private setUserFov(deg: number) {
 		if (!Number.isFinite(deg)) return;
 		this.userFov = Math.min(FOV_MAX, Math.max(FOV_MIN, deg));
@@ -872,8 +936,8 @@ export class Visualizer3D {
 		const q = (sel: string) => this.root.querySelector(`.viz-player ${sel}`) as HTMLButtonElement;
 		q(".to-start").addEventListener("click", () => this.seekFrame(0));
 		q(".to-end").addEventListener("click", () => this.seekFrame(this.frames.length - 1));
-		q(".back").addEventListener("click", () => this.stepFrame(-FRAME_STEP));
-		q(".forward").addEventListener("click", () => this.stepFrame(FRAME_STEP));
+		q(".back").addEventListener("click", () => this.stepFrame(-frameStep()));
+		q(".forward").addEventListener("click", () => this.stepFrame(frameStep()));
 		this.playBtn.addEventListener("click", () => this.togglePlay());
 
 		this.speedSelect.addEventListener("change", () => {
@@ -929,8 +993,7 @@ export class Visualizer3D {
 	private changeSpeed(dir: 1 | -1) {
 		const i = SPEEDS.indexOf(this.speed);
 		const next = SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, (i < 0 ? 3 : i) + dir))];
-		this.speed = next;
-		this.speedSelect.value = String(next);
+		this.setSpeed(next);
 	}
 
 	// Coloured track: green where a position was reported, hatched red where there was none
@@ -958,7 +1021,7 @@ export class Visualizer3D {
 			if (k < f.length && !!f[k].p === !!f[runStart].p) continue;
 			const x0 = edge(runStart);
 			const x1 = f.length === 1 ? w : edge(k);
-			ctx.fillStyle = f[runStart].p ? "#3bbb8e" : hatch;
+			ctx.fillStyle = f[runStart].p ? settings.get("accentColor") : hatch;
 			ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
 			runStart = k;
 		}
@@ -969,9 +1032,8 @@ export class Visualizer3D {
 		if (!this.isOpen || e.metaKey || e.ctrlKey || e.altKey) return;
 		// A modal (e.g. the info page) is on top: its keys are not for the visualizer
 		if (document.querySelector("dialog[open]")) return;
-		const el = e.target as HTMLElement;
-		const typing = el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA";
-		const action = (Object.keys(DEFAULT_KEYS) as KeyAction[]).find((a) => (DEFAULT_KEYS[a] as readonly string[]).includes(e.key));
+		const typing = isTypingTarget(e.target);
+		const action = actionForKey(settings.get("vizKeys"), e.key);
 		if (!action || (typing && action !== "exitCameraView")) return;
 		e.preventDefault();
 		// Keep Space from also clicking whatever button has focus
@@ -979,13 +1041,14 @@ export class Visualizer3D {
 
 		switch (action) {
 			case "playPause": this.togglePlay(); break;
-			case "prevFrame": this.stepFrame(-FRAME_STEP); break;
-			case "nextFrame": this.stepFrame(FRAME_STEP); break;
+			case "prevFrame": this.stepFrame(-frameStep()); break;
+			case "nextFrame": this.stepFrame(frameStep()); break;
 			case "toStart": this.seekFrame(0); break;
 			case "toEnd": this.seekFrame(this.frames.length - 1); break;
 			case "slower": this.changeSpeed(-1); break;
 			case "faster": this.changeSpeed(1); break;
 			case "fit": this.fit(); break;
+			case "togglePanel": this.togglePanel(); break;
 			case "exitCameraView": this.exitCameraView(); break;
 		}
 	}

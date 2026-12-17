@@ -1,4 +1,5 @@
 import { VideoState } from "../core/VideoState";
+import { settings, actionForKey, isTypingTarget, keyLabel, type SyncAction } from "../core/Settings";
 
 class VideoHandler {
 	public state: VideoState;
@@ -402,6 +403,54 @@ export class SyncEditor {
 
 		this.matchDurationBtn = document.getElementById("match-duration") as HTMLButtonElement;
 		this.matchDurationBtn.addEventListener("click", () => this.matchDuration());
+
+		window.addEventListener("keydown", (e) => this.onKey(e));
+		settings.watch(["syncKeys"], () => this.updateKeyTooltips());
+	}
+
+	// Keyboard shortcuts
+	private onKey(e: KeyboardEvent) {
+		const page = document.querySelector(".SyncEditor");
+		if (!page?.classList.contains("active") || e.metaKey || e.ctrlKey || e.altKey) return;
+		// A modal (info / settings) or the frame-extraction overlay is on top
+		if (document.querySelector("dialog[open]") || document.querySelector("#loading-screen.active.show")) return;
+		if (isTypingTarget(e.target)) return;
+		const action = actionForKey(settings.get("syncKeys"), e.key);
+		if (!action) return;
+		e.preventDefault();
+		// Keep Space from also clicking whatever button has focus
+		(document.activeElement as HTMLElement | null)?.blur();
+		this.runAction(action);
+	}
+
+	private runAction(action: SyncAction) {
+		switch (action) {
+			case "playPause": this.toggleBoth(); break;
+			case "prevFrame": this.pauseBoth(); this.backBoth(); break;
+			case "nextFrame": this.pauseBoth(); this.forwardBoth(); break;
+			case "toStart": this.toStartBoth(); break;
+			case "toEnd": this.toEndBoth(); break;
+			case "toggleLink": if (this.videoA.hasVideo && this.videoB.hasVideo) this.toggleLink(); break;
+			case "matchDuration": if (!this.linked) this.matchDuration(); break;
+		}
+	}
+
+	// Button tooltips name the current keys
+	private updateKeyTooltips() {
+		const keys = settings.get("syncKeys");
+		const tip = (el: Element | null, text: string, action: SyncAction) => {
+			if (!el) return;
+			const k = keys[action].map(keyLabel).join(" / ");
+			(el as HTMLElement).title = k ? `${text} (${k})` : text;
+		};
+		const both = document.getElementById("player-Both");
+		tip(both?.querySelector(".to-start") ?? null, "Jump both to trim start", "toStart");
+		tip(both?.querySelector(".back") ?? null, "Previous frame (both)", "prevFrame");
+		tip(both?.querySelector(".play") ?? null, "Play/Pause both", "playPause");
+		tip(both?.querySelector(".forward") ?? null, "Next frame (both)", "nextFrame");
+		tip(both?.querySelector(".to-end") ?? null, "Jump both to trim end", "toEnd");
+		tip(this.linkUnlinkBtn, "Link / unlink trims", "toggleLink");
+		tip(this.matchDurationBtn, "Shorten the longer trim to match the other", "matchDuration");
 	}
 
 	// Playback Both
@@ -415,6 +464,10 @@ export class SyncEditor {
 			this.videoA.pause();
 			this.videoB.pause();
 		}
+	}
+	private pauseBoth() {
+		if (!this.videoA.isPaused) this.videoA.pause();
+		if (!this.videoB.isPaused) this.videoB.pause();
 	}
 	private toStartBoth() {
 		this.videoA.seekToStart();

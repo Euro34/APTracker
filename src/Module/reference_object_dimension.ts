@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { apTracker } from '../main';
+import { settings, axisColors, applyOrbitSpeeds, DIAGRAM_KEYS } from '../core/Settings';
 
 export class ReferenceObjectDimension {
     private width: number | null = NaN;
@@ -31,6 +32,8 @@ export class ReferenceObjectDimension {
 
         // Fix 1: arrow function preserves `this`
         setTimeout(() => this.initializeWidget(), 300);
+
+        settings.watch(DIAGRAM_KEYS, () => { if (this.renderer) this.render(); }, false);
     }
 
     private initializeWidget() {
@@ -68,7 +71,7 @@ export class ReferenceObjectDimension {
         const H = container.clientHeight;
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x1a1a2e);
+        scene.background = new THREE.Color(settings.get("diagramBackground"));
 
         const maxDim = Math.max(width, length, height, 1);
 
@@ -79,6 +82,7 @@ export class ReferenceObjectDimension {
 
         if (this.controls !== null) this.controls.dispose();
         this.controls = new OrbitControls(camera, this.renderer.domElement);
+        applyOrbitSpeeds(this.controls);
         this.controls.target.set(width / 2, length / 2, height / 2);
         camera.up.set(0, 0, 1);
         this.controls.update();
@@ -88,7 +92,7 @@ export class ReferenceObjectDimension {
             Math.max(Math.abs(length), 0.001),
             Math.max(Math.abs(height), 0.001)
         );
-        const boxMat = new THREE.MeshPhongMaterial({ color: 0x4fc3f7, opacity: 0.4, transparent: true });
+        const boxMat = new THREE.MeshPhongMaterial({ color: settings.get("referenceColor"), opacity: 0.4, transparent: true });
         const box = new THREE.Mesh(boxGeo, boxMat);
         box.position.set(width / 2, length / 2, height / 2);
         scene.add(box);
@@ -104,10 +108,11 @@ export class ReferenceObjectDimension {
         const headLength  = arrowLength * 0.2;
         const headWidth   = arrowLength * 0.15;
 
-        const arrows: [THREE.Vector3, number][] = [
-            [new THREE.Vector3(1, 0, 0), 0xff4444],
-            [new THREE.Vector3(0, 1, 0), 0x44ff44],
-            [new THREE.Vector3(0, 0, 1), 0x4444ff],
+        const [ax, ay, az] = axisColors();
+        const arrows: [THREE.Vector3, string][] = [
+            [new THREE.Vector3(1, 0, 0), ax],
+            [new THREE.Vector3(0, 1, 0), ay],
+            [new THREE.Vector3(0, 0, 1), az],
         ];
         for (const [dir, color] of arrows) {
             scene.add(new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), arrowLength, color, headLength, headWidth));

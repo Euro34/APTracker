@@ -1,3 +1,5 @@
+import { settings, wheelZoomFactor } from "./Settings";
+
 export class PanZoom {
 	private viewPort: HTMLElement;
 	private container: HTMLElement;
@@ -87,8 +89,8 @@ export class PanZoom {
 		this.viewPort.addEventListener("wheel", (e) => {
 			e.preventDefault();
             if (this.isUIElement(e.target)) return;
-			const factor = -e.deltaY/1000 + 1;
-			const newZoom = Math.min(Math.max(this.zoom * factor, 1), 20);
+			const factor = wheelZoomFactor(e.deltaY);
+			const newZoom = Math.min(Math.max(this.zoom * factor, 1), settings.get("maxVideoZoom"));
 
 			const rect = this.viewPort.getBoundingClientRect();
 			const mx = e.clientX - rect.left - rect.width / 2;
