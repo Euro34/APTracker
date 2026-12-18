@@ -16,7 +16,12 @@
     transition: background-color 0.3s ease;
 }
 
-.upload-area:hover, .upload-area.drag-over {
+:where(.hover-input) .upload-area:hover {
+    background: var(--background3-color);
+}
+
+.upload-area:active,
+.upload-area.drag-over {
     background: var(--background3-color);
 }
 
@@ -85,7 +90,7 @@
     transition: background-color 0.3s ease;
 }
 
-.remove-btn:hover {
+:where(.hover-input) .remove-btn:hover {
     background: rgba(200, 50, 50, 0.8);
 }
 
@@ -108,11 +113,5 @@ Responsive
     .remove-btn {
         width: 32px;
         height: 32px;
-    }
-}
-
-@media (hover: none) {
-    .upload-area:hover {
-        background: none;
     }
 }

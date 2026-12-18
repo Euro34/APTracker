@@ -136,9 +136,8 @@
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.SyncEditor .players-control button:hover {
+:where(.hover-input) .SyncEditor .players-control button:not(.disabled):hover {
     background-color: var(--border-color);
-    color: var(--background3-color);
 }
 
 /* Trim Controls */
@@ -188,9 +187,8 @@
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.trim-control .control button:hover {
+:where(.hover-input) .trim-control .control button:not(.disabled):hover {
     background-color: var(--border-color);
-    color: var(--background1-color);
 }
 
 .trim-controls .divider {
@@ -220,7 +218,9 @@
     transition: background-color 0.3s ease;
 }
 
-.link-unlink:hover {background-color: var(--border-color);}
+:where(.hover-input) .link-unlink:hover {
+    background-color: var(--border-color);
+}
 .link-unlink:not(.active) #link {display: none;}
 .link-unlink.active #unlink {display: none;}
 
@@ -229,9 +229,6 @@
     cursor: not-allowed !important;
     opacity: 0.5;
 }
-.players-control .disabled:hover {background-color: var(--background3-color) !important;}
-.trim-control button.disabled:hover {background-color: var(--background1-color) !important;}
-#match-duration.disabled:hover {background-color: var(--background1-color) !important;}
 
 .divider img {
     width: 30px;
@@ -254,9 +251,8 @@
     justify-self: center;
 }
 
-#match-duration:hover {
+:where(.hover-input) #match-duration:not(.disabled):hover {
     background-color: var(--border-color);
-    color: var(--background1-color);
 }
 
 /* Trim Track */
@@ -342,5 +338,16 @@ Responsive (main page card)
 @media (max-width: 480px) {
     .card#Sync .camera {
         padding: 12px;
+    }
+}
+
+/*-------------------------------------
+Touch screens: larger hit areas
+--------------------------------------*/
+@media (pointer: coarse) {
+    .SyncEditor .players-control button,
+    .trim-control .control button,
+    #match-duration {
+        min-height: 40px;
     }
 }

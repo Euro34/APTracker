@@ -419,5 +419,16 @@ class APTracker {
 
 
 export let apTracker = new APTracker();
+
+// iOS Safari only applies :active to a tapped button when a touch listener exists, so pressed button styles need this
+document.addEventListener("touchstart", () => {}, { passive: true });
+
+// Hover styles follow the last pointer used, not a media query: iPad reports (hover: none) even with a mouse,
+// trackpad or hovering Apple Pencil, and touch browsers keep :hover on a tapped button until the next tap
+const root = document.documentElement;
+root.classList.toggle("hover-input", matchMedia("(hover: hover)").matches);
+const updateHoverInput = (e: PointerEvent) => root.classList.toggle("hover-input", e.pointerType !== "touch");
+document.addEventListener("pointerover", updateHoverInput, { capture: true, passive: true });
+document.addEventListener("pointerdown", updateHoverInput, { capture: true, passive: true });
 // Warning: Play Both don't sync on Safari
 // Future feat: position error estimation (from interpolation and triangulation discrepancy)

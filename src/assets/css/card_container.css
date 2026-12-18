@@ -61,12 +61,12 @@
     transition: transform 0.15s ease;
 }
 
-.card-header .right button:hover {
+:where(.hover-input) .card-header .right button:hover {
     border-color: var(--link-border-color);
     background-color: color-mix(in srgb, var(--link-border-color) 30%, transparent);
 }
 
-.card-header .right button:hover::after {
+:where(.hover-input) .card-header .right button:hover::after {
     transform: translateX(2px);
 }
 
@@ -187,7 +187,7 @@
     transition: background-color 0.15s, color 0.15s;
 }
 
-.button-cluster button:not(.locked):hover {
+:where(.hover-input) .button-cluster button:not(.locked):hover {
     background-color: var(--border-color);
 }
 

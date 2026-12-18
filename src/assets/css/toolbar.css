@@ -105,16 +105,12 @@ Editor actions (info + close)
     transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-.editor-actions button:hover {
+:where(.hover-input) .editor-actions button:hover {
     background-color: var(--border-color);
 }
 
-.editor-actions button.close:hover {
+:where(.hover-input) .editor-actions button.close:hover {
     background-color: var(--danger-color);
-}
-
-.editor-actions button:active {
-    transform: scale(0.94);
 }
 
 .editor-actions button img {
@@ -159,7 +155,7 @@ Editor actions (info + close)
     background-color: transparent !important;
 }
 
-.floating-toolbar button:hover {
+:where(.hover-input) .floating-toolbar button:hover {
     background-color: var(--background3-color);
 }
 
@@ -187,12 +183,6 @@ Responsive: floating toolbar joins the top bar
         width: 40px;
         height: 40px;
         padding: 9px;
-    }
-}
-
-@media (hover: none) {
-    .floating-toolbar button:hover {
-        background-color: transparent;
     }
 }
 

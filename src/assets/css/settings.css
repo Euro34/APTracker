@@ -87,8 +87,8 @@ Settings (modal <dialog>, same frame as the Info Viewer)
     transition: border-color 0.15s, background-color 0.15s;
 }
 
-.SettingsViewer .settings-reset-all:hover,
-.SettingsViewer .settings-reset-cat:hover {
+:where(.hover-input) .SettingsViewer .settings-reset-all:hover,
+:where(.hover-input) .SettingsViewer .settings-reset-cat:hover {
     border-color: var(--danger-color);
 }
 
@@ -123,7 +123,7 @@ Settings (modal <dialog>, same frame as the Info Viewer)
     transition: background-color 0.15s, color 0.15s;
 }
 
-.SettingsViewer .settings-nav-item:hover {
+:where(.hover-input) .SettingsViewer .settings-nav-item:hover {
     background-color: var(--background2-color);
     color: var(--text1-color);
 }
@@ -234,7 +234,7 @@ Settings (modal <dialog>, same frame as the Info Viewer)
     line-height: 1;
 }
 
-.SettingsViewer .settings-row-reset:hover {
+:where(.hover-input) .SettingsViewer .settings-row-reset:hover {
     border-color: var(--border-color);
     color: var(--text1-color);
 }
@@ -361,7 +361,7 @@ Settings (modal <dialog>, same frame as the Info Viewer)
     font-size: var(--text-xxxs);
 }
 
-.SettingsViewer .settings-key:hover {
+:where(.hover-input) .SettingsViewer .settings-key:hover {
     background-color: var(--border-color);
 }
 
@@ -393,7 +393,7 @@ Settings (modal <dialog>, same frame as the Info Viewer)
     font-size: var(--text-xxs);
 }
 
-.SettingsViewer .settings-key-remove:hover {
+:where(.hover-input) .SettingsViewer .settings-key-remove:hover {
     background-color: var(--danger-color);
     color: var(--text1-color);
 }
@@ -502,4 +502,28 @@ html.reduce-motion *::after {
 .Visualizer3D .viz-hud.hidden,
 .Visualizer3D .viz-view-cube.hidden {
     display: none;
+}
+
+/*-------------------------------------
+Touch screens: larger hit areas
+--------------------------------------*/
+@media (pointer: coarse) {
+    .SettingsViewer .settings-reset-all,
+    .SettingsViewer .settings-reset-cat,
+    .SettingsViewer .settings-nav-item {
+        min-height: 40px;
+    }
+
+    .SettingsViewer .settings-row-reset {
+        width: 36px;
+        height: 36px;
+    }
+
+    .SettingsViewer .settings-key {
+        min-height: 36px;
+    }
+
+    .SettingsViewer .settings-key-remove {
+        width: 32px;
+    }
 }

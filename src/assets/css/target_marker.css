@@ -74,7 +74,7 @@
 	transition: background-color 0.15s, color 0.15s;
 }
 
-.TargetMarker .sidebar button:hover {
+:where(.hover-input) .TargetMarker .sidebar button:hover {
 	background-color: var(--border-color);
 }
 
@@ -108,7 +108,7 @@
 	transition: background-color 0.15s, color 0.15s;
 }
 
-.TargetMarker .vid-selector .vid-btn:hover {
+:where(.hover-input) .TargetMarker .vid-selector .vid-btn:hover {
 	background-color: var(--border-color);
 }
 
@@ -216,7 +216,7 @@
 	transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.TargetMarker .player button:hover {
+:where(.hover-input) .TargetMarker .player button:hover {
 	background-color: var(--border-color);
 }
 
@@ -277,9 +277,11 @@
 	border: 1px solid var(--border-color);
 	border-radius: 5px;
 	background-color: var(--danger-color);
+	cursor: pointer;
+	transition: background-color 0.15s;
 }
 
-.TargetMarker button.delete:hover {
+:where(.hover-input) .TargetMarker button.delete:hover {
 	background-color: var(--danger-hover-color);
 }
 
@@ -306,9 +308,10 @@ Touch mode (crosshair marking)
 	border-radius: 5px;
 	background-color: var(--background3-color);
 	cursor: pointer;
+	transition: background-color 0.15s;
 }
 
-.TargetMarker button.touch-toggle:hover {
+:where(.hover-input) .TargetMarker button.touch-toggle:hover {
 	background-color: var(--border-color);
 }
 
@@ -365,10 +368,6 @@ Touch mode (crosshair marking)
 	touch-action: manipulation;
 }
 
-.TargetMarker button.mark:active {
-	filter: brightness(0.85);
-}
-
 .target-viewport.touch-mode.video-loaded .crosshair,
 .TargetMarker .target-viewport.touch-mode.video-loaded button.mark {
 	display: block;
@@ -381,4 +380,15 @@ Responsive (main page card)
     .card#TargetMarks .card-content {
         grid-template-columns: 1fr;
     }
+}
+
+/*-------------------------------------
+Touch screens: larger hit areas
+--------------------------------------*/
+@media (pointer: coarse) {
+	.TargetMarker .sidebar button,
+	.TargetMarker .player button,
+	.TargetMarker .vid-selector .vid-btn {
+		min-height: 40px;
+	}
 }

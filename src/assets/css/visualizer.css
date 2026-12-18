@@ -75,7 +75,7 @@
     transition: background-color 0.15s;
 }
 
-.Visualizer3D .viz-collapse:hover {
+:where(.hover-input) .Visualizer3D .viz-collapse:hover {
     background-color: var(--border-color);
 }
 
@@ -135,7 +135,7 @@
     gap: 10px;
 }
 
-.Visualizer3D .viz-toggle:hover {
+:where(.hover-input) .Visualizer3D .viz-toggle:hover {
     background-color: var(--border-color);
 }
 
@@ -236,7 +236,7 @@
     transition: background-color 0.15s;
 }
 
-.Visualizer3D #viz-fit:hover {
+:where(.hover-input) .Visualizer3D #viz-fit:hover {
     background-color: var(--border-color);
 }
 
@@ -333,7 +333,7 @@
     transition: background-color 0.3s ease;
 }
 
-.Visualizer3D .viz-player button:hover {
+:where(.hover-input) .Visualizer3D .viz-player button:hover {
     background-color: var(--border-color);
 }
 
@@ -406,4 +406,20 @@
     .Visualizer3D .viz-player { width: calc(100% - 20px); padding: 0 8px; gap: 4px; }
     .Visualizer3D .viz-player button { width: 32px; }
     .Visualizer3D .time-frame { width: 80px; }
+}
+
+/*-------------------------------------
+Touch screens: larger hit areas
+--------------------------------------*/
+@media (pointer: coarse) {
+    .Visualizer3D .viz-collapse {
+        width: 36px;
+        height: 36px;
+    }
+
+    .Visualizer3D .viz-toggle,
+    .Visualizer3D #viz-fit,
+    .Visualizer3D .viz-player button {
+        min-height: 40px;
+    }
 }

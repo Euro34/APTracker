@@ -133,7 +133,7 @@
 	transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
 }
 
-.corner-selector .corner-btn:hover {
+:where(.hover-input) .corner-selector .corner-btn:hover {
 	background-color: var(--border-color);
 }
 
@@ -163,7 +163,7 @@
 	transition: background-color 0.15s, color 0.15s;
 }
 
-.ReferenceMarker .vid-selector .vid-btn:hover {
+:where(.hover-input) .ReferenceMarker .vid-selector .vid-btn:hover {
 	background-color: var(--border-color);
 }
 
@@ -268,7 +268,7 @@
 	transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.ReferenceMarker .player button:hover {
+:where(.hover-input) .ReferenceMarker .player button:hover {
 	background-color: var(--border-color);
 }
 
@@ -319,9 +319,11 @@
 	border: 1px solid var(--border-color);
 	border-radius: 5px;
 	background-color: var(--danger-color);
+	cursor: pointer;
+	transition: background-color 0.15s;
 }
 
-.ReferenceMarker button.delete:hover {
+:where(.hover-input) .ReferenceMarker button.delete:hover {
 	background-color: var(--danger-hover-color);
 }
 
@@ -348,9 +350,10 @@ Touch mode (crosshair marking)
 	border-radius: 5px;
 	background-color: var(--background3-color);
 	cursor: pointer;
+	transition: background-color 0.15s;
 }
 
-.ReferenceMarker button.touch-toggle:hover {
+:where(.hover-input) .ReferenceMarker button.touch-toggle:hover {
 	background-color: var(--border-color);
 }
 
@@ -407,10 +410,6 @@ Touch mode (crosshair marking)
 	touch-action: manipulation;
 }
 
-.ReferenceMarker button.mark:active {
-	filter: brightness(0.85);
-}
-
 .ref-viewport.touch-mode.video-loaded .crosshair,
 .ReferenceMarker .ref-viewport.touch-mode.video-loaded button.mark {
 	display: block;
@@ -423,4 +422,18 @@ Responsive (main page card)
     .card#RefMarks .card-content {
         grid-template-columns: 1fr;
     }
+}
+
+/*-------------------------------------
+Touch screens: larger hit areas
+--------------------------------------*/
+@media (pointer: coarse) {
+	.ReferenceMarker .player button,
+	.ReferenceMarker .vid-selector .vid-btn {
+		min-height: 40px;
+	}
+
+	.corner-selector .corner-btn {
+		min-height: 36px;
+	}
 }

@@ -130,7 +130,7 @@ Sidebar (contents, built from h1-h3)
     transition: background-color 0.15s, color 0.15s;
 }
 
-.InfoViewer .info-toc a:hover {
+:where(.hover-input) .InfoViewer .info-toc a:hover {
     background-color: var(--background2-color);
     color: var(--text1-color);
     text-decoration: none;
@@ -283,8 +283,8 @@ Prose (rendered markdown)
     text-decoration: none;
 }
 
-.InfoViewer .info-content a:hover,
-.InfoViewer .info-footer a:hover {
+:where(.hover-input) .InfoViewer .info-content a:hover,
+:where(.hover-input) .InfoViewer .info-footer a:hover {
     text-decoration: underline;
 }
 
@@ -376,5 +376,14 @@ Small screens: full-screen sheet (close button stays in the header)
 
         height: 100dvh;
         border: none;
+    }
+}
+
+/*-------------------------------------
+Touch screens: larger hit areas
+--------------------------------------*/
+@media (pointer: coarse) {
+    .InfoViewer .info-toc-toggle {
+        min-height: 40px;
     }
 }

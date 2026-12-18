@@ -57,7 +57,7 @@
     gap: 6px;
 }
 
-.TableViewer #export-csv:hover {
+:where(.hover-input) .TableViewer #export-csv:hover {
     background-color: var(--border-color);
 }
 
@@ -174,7 +174,7 @@
     transition: background-color 0.15s;
 }
 
-.TableViewer .plot-select select:hover {
+:where(.hover-input) .TableViewer .plot-select select:hover {
     background-color: var(--border-color);
 }
 
@@ -236,7 +236,7 @@
     gap: 2px;
 }
 
-.TableViewer .trend-info:hover {
+:where(.hover-input) .TableViewer .trend-info:hover {
     background-color: rgb(44 44 44 / 0.95);
 }
 
@@ -279,7 +279,7 @@
     transition: background-color 0.15s;
 }
 
-.TableViewer .pos-picker button:hover {
+:where(.hover-input) .TableViewer .pos-picker button:hover {
     background-color: var(--border-color);
 }
 
@@ -300,4 +300,23 @@
 
 .TableViewer .trend-info .r2:empty {
     display: none;
+}
+
+/*-------------------------------------
+Touch screens: larger hit areas
+--------------------------------------*/
+@media (pointer: coarse) {
+    .TableViewer #export-csv {
+        min-height: 40px;
+    }
+
+    .TableViewer .pos-picker {
+        grid-template-columns: repeat(3, 18px);
+        gap: 4px;
+    }
+
+    .TableViewer .pos-picker button {
+        width: 18px;
+        height: 18px;
+    }
 }

@@ -101,6 +101,37 @@ a {
 }
 
 /*-------------------------------------
+Buttons
+Hover styles live in each page's CSS behind :where(.hover-input), which main.ts sets
+while the last pointer can hover (see there for why not a media query).
+--------------------------------------*/
+button {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	/* No double-tap zoom on buttons, so taps register without delay */
+	touch-action: manipulation;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+button:disabled,
+button.disabled,
+button.locked {
+	cursor: not-allowed;
+}
+
+button:focus-visible {
+	outline: 2px solid var(--accent2-color);
+	outline-offset: 2px;
+}
+
+/* Pressed feedback for mouse and touch alike */
+button:not(:disabled, .disabled, .locked):active {
+	filter: brightness(1.25);
+	transform: scale(0.96);
+}
+
+/*-------------------------------------
 Responsive
 --------------------------------------*/
 @media (max-width: 900px) {
