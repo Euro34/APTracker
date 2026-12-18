@@ -7,7 +7,10 @@ export class PanZoom {
 	private overlay: HTMLCanvasElement[];
 
     private needsTransform = false;
-    public readonly OVERLAY_SCALE = 3;
+	// Scale to keep overlay sharp
+	public overlay_scale = 1;
+    // Limit the total number of pixels in the overlay canvases to avoid hitting browser limits.
+    private static readonly MAX_OVERLAY_PIXELS = isIOS()? 32000000: 64000000;
 	private zoom = 1;
 	private panX = 0;
 	private panY = 0;
@@ -52,78 +55,165 @@ export class PanZoom {
 	}
 
 	private bindEvents(): void {
-		// Track normalized mouse position whenever cursor moves over viewport
-		this.viewPort.addEventListener("mousemove", (e) => {
-            if (this.isUIElement(e.target)) {
-                this.normMousePos = null;
-                this.onMouseMove?.(null);
-                return;
-            }
+		// Pointer events cover mouse, pen and touch. iOS does not reliably send
+		// mouse events for taps on a <video>, so mouse events alone break marking there.
+		this.viewPort.addEventListener("pointerdown", (e) => {
+			if (this.isUIElement(e.target)) return;
+			if (e.pointerType === "touch") {
+				this.onTouchDown(e);
+				return;
+			}
+
+			const pos = this.toNorm(e);
+			if (e.button === 0) {
+				if (pos) this.onLeftClick?.(pos);
+			} else if (e.button === 1) {
+				if (pos) this.onMiddleClick?.(pos);
+			} else if (e.button === 2) {
+				if (pos) this.onRightClick?.(pos);
+				// Right-drag pans
+				e.preventDefault();
+				this.viewPort.setPointerCapture(e.pointerId);
+				this.isPanning = true;
+				this.panStartX = e.clientX;
+				this.panStartY = e.clientY;
+				this.panStartOffsetX = this.panX;
+				this.panStartOffsetY = this.panY;
+			}
+		});
+
+		this.viewPort.addEventListener("pointermove", (e) => {
+			if (e.pointerType === "touch") {
+				this.onTouchMove(e);
+				return;
+			}
+
+			if (this.isPanning) {
+				this.panX = this.panStartOffsetX + (e.clientX - this.panStartX);
+				this.panY = this.panStartOffsetY + (e.clientY - this.panStartY);
+				this.clampPan();
+				this.applyTransform();
+			}
+
+			// Track normalized cursor position (hover guides)
+			if (this.isUIElement(e.target)) {
+				this.normMousePos = null;
+				this.onMouseMove?.(null);
+				return;
+			}
 			this.normMousePos = this.toNorm(e);
-            this.onMouseMove?.(this.normMousePos);
+			this.onMouseMove?.(this.normMousePos);
 		});
-		this.viewPort.addEventListener("mouseleave", () => {
+
+		const onUp = (e: PointerEvent) => {
+			if (e.pointerType === "touch") {
+				this.onTouchUp(e);
+				return;
+			}
+			if (this.isPanning && !(e.buttons & 2)) this.isPanning = false;
+		};
+		this.viewPort.addEventListener("pointerup", onUp);
+		this.viewPort.addEventListener("pointercancel", onUp);
+
+		this.viewPort.addEventListener("pointerleave", (e) => {
+			if (e.pointerType === "touch") return;
 			this.normMousePos = null;
-            this.onMouseMove?.(this.normMousePos);
+			this.onMouseMove?.(null);
 		});
 
-		// fire callback with normalized position
-		this.viewPort.addEventListener("mousedown", (e) => {
-            const pos = this.toNorm(e);
-            if (this.isUIElement(e.target)) return;
-
-            if (e.button === 0) {
-                if (pos) this.onLeftClick?.(pos);
-            } else if (e.button === 1) {
-                if (pos) this.onMiddleClick?.(pos);
-            }else if (e.button === 2) {
-                if (pos) this.onRightClick?.(pos);
-            }
+		this.viewPort.addEventListener("contextmenu", (e) => {
+			e.preventDefault();
 		});
 
-        this.viewPort.addEventListener("contextmenu", (e) => {
-            e.preventDefault();
-        });
-
-		// Scroll wheel — zoom toward cursor
+		// Scroll wheel / trackpad pinch: zoom toward cursor
 		this.viewPort.addEventListener("wheel", (e) => {
 			e.preventDefault();
-            if (this.isUIElement(e.target)) return;
+			if (this.isUIElement(e.target)) return;
 			const factor = wheelZoomFactor(e.deltaY);
 			const newZoom = Math.min(Math.max(this.zoom * factor, 1), settings.get("maxVideoZoom"));
-
-			const rect = this.viewPort.getBoundingClientRect();
-			const mx = e.clientX - rect.left - rect.width / 2;
-			const my = e.clientY - rect.top - rect.height / 2;
-			this.panX = mx - (newZoom / this.zoom) * (mx - this.panX);
-			this.panY = my - (newZoom / this.zoom) * (my - this.panY);
-			this.zoom = newZoom;
-
-			this.clampPan();
-			this.applyTransform();
+			const { x, y } = this.toCenterOffset(e.clientX, e.clientY);
+			this.zoomAround(x, y, newZoom, this.zoom, this.panX, this.panY, x, y);
 		}, { passive: false });
+	}
 
-		this.viewPort.addEventListener("mousedown", (e) => {
-			if (e.button !== 2) return;
-			e.preventDefault();
-			this.isPanning = true;
-			this.panStartX = e.clientX;
-			this.panStartY = e.clientY;
-			this.panStartOffsetX = this.panX;
-			this.panStartOffsetY = this.panY;
-		});
+	// Touch: tap marks, one finger drags when zoomed in, two fingers pinch-zoom and pan.
+	private touches = new Map<number, { x: number; y: number }>();
+	private tap: { id: number; x: number; y: number } | null = null;
+	private gesture: {
+		zoom: number; panX: number; panY: number;
+		midX: number; midY: number; dist: number;
+	} | null = null;
+	private static readonly TAP_SLOP = 10; // px a finger may wander and still count as a tap
 
-		window.addEventListener("mousemove", (e) => {
-			if (!this.isPanning) return;
-			this.panX = this.panStartOffsetX + (e.clientX - this.panStartX);
-			this.panY = this.panStartOffsetY + (e.clientY - this.panStartY);
-			this.clampPan();
-			this.applyTransform();
-		});
+	private onTouchDown(e: PointerEvent): void {
+		e.preventDefault();
+		this.viewPort.setPointerCapture(e.pointerId);
+		this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		this.tap = this.touches.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+		this.startGesture();
+	}
 
-		window.addEventListener("mouseup", (e) => {
-			if (e.button === 2) this.isPanning = false;
-		});
+	private onTouchMove(e: PointerEvent): void {
+		if (!this.touches.has(e.pointerId)) return;
+		this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		if (this.tap && Math.hypot(e.clientX - this.tap.x, e.clientY - this.tap.y) > PanZoom.TAP_SLOP) {
+			this.tap = null;
+		}
+		if (this.tap || !this.gesture) return;
+
+		const g = this.gesture;
+		const { mid, dist } = this.touchCentroid();
+		const newZoom = g.dist > 0
+			? Math.min(Math.max(g.zoom * (dist / g.dist), 1), settings.get("maxVideoZoom"))
+			: g.zoom;
+		this.zoomAround(g.midX, g.midY, newZoom, g.zoom, g.panX, g.panY, mid.x, mid.y);
+	}
+
+	private onTouchUp(e: PointerEvent): void {
+		if (!this.touches.delete(e.pointerId)) return;
+		const tap = this.tap;
+		this.tap = null;
+		if (e.type === "pointerup" && tap && tap.id === e.pointerId && this.touches.size === 0) {
+			const pos = this.toNorm(e);
+			if (pos) this.onLeftClick?.(pos);
+		}
+		// Re-anchor so lifting one finger of a pinch doesn't make the view jump
+		this.startGesture();
+	}
+
+	private startGesture(): void {
+		if (this.touches.size === 0) {
+			this.gesture = null;
+			return;
+		}
+		const { mid, dist } = this.touchCentroid();
+		this.gesture = { zoom: this.zoom, panX: this.panX, panY: this.panY, midX: mid.x, midY: mid.y, dist };
+	}
+
+	// Midpoint of the active touches (relative to viewport centre) and spread of the first two
+	private touchCentroid(): { mid: { x: number; y: number }; dist: number } {
+		const pts = [...this.touches.values()];
+		const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+		const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+		const dist = pts.length >= 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+		return { mid: this.toCenterOffset(cx, cy), dist };
+	}
+
+	private toCenterOffset(clientX: number, clientY: number): { x: number; y: number } {
+		const rect = this.viewPort.getBoundingClientRect();
+		return { x: clientX - rect.left - rect.width / 2, y: clientY - rect.top - rect.height / 2 };
+	}
+
+	// Keep the content point that was under (fromX, fromY) at zoom fromZoom / pan (fromPanX, fromPanY)
+	// under (toX, toY) at newZoom. Offsets are relative to the viewport centre.
+	private zoomAround(fromX: number, fromY: number, newZoom: number, fromZoom: number,
+		fromPanX: number, fromPanY: number, toX: number, toY: number): void {
+		const r = newZoom / fromZoom;
+		this.panX = toX - r * (fromX - fromPanX);
+		this.panY = toY - r * (fromY - fromPanY);
+		this.zoom = newZoom;
+		this.clampPan();
+		this.applyTransform();
 	}
 
     private isUIElement(target: EventTarget | null): boolean {
@@ -155,9 +245,11 @@ export class PanZoom {
         const vw = this.content.videoWidth;
         const vh = this.content.videoHeight;
         if (!vw || !vh) return;
+        this.overlay_scale = Math.sqrt(PanZoom.MAX_OVERLAY_PIXELS / (vw * vh));
+		console.log(this.overlay_scale);
         for (const canvas of this.overlay) {
-            canvas.width = vw * this.OVERLAY_SCALE;
-            canvas.height = vh * this.OVERLAY_SCALE;
+            canvas.width = Math.floor(vw * this.overlay_scale);
+            canvas.height = Math.floor(vh * this.overlay_scale);
         }
     }
 
@@ -197,4 +289,9 @@ export class PanZoom {
 		this.container.style.transform =
 			`translate(calc(-50% + ${this.panX}px), calc(-50% + ${this.panY}px)) scale(${scaleZoom})`;
 	}
+}
+
+function isIOS(): boolean {
+	return /iPhone|iPad|iPod/.test(navigator.userAgent)
+		|| (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 }

@@ -48,7 +48,7 @@ const CATEGORIES: Category[] = [
 			{
 				title: "Session",
 				rows: [
-					{ kind: "toggle", key: "warnOnLeave", label: "Warn before leaving", desc: "Ask for confirmation when closing or reloading the page while videos are loaded. Unsaved work is lost on reload." },
+					{ kind: "toggle", key: "warnOnLeave", label: "Warn before leaving", desc: "Ask for confirmation when closing or reloading the page while videos are loaded. Unsaved work is lost on reload. *Not supported on some devices." },
 				],
 			},
 			{

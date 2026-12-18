@@ -180,7 +180,7 @@ class VideoManager {
 	}
 
 	private bindScrubEvents() {
-		this.playBar.addEventListener("mousedown", (e) => {
+		this.playBar.addEventListener("pointerdown", (e) => {
 			if (!this.state.hasVideo) return;
 			this.isScrubbing = true;
 			this.wasPlayingBeforeScrub = !this.video.paused;
@@ -189,16 +189,18 @@ class VideoManager {
 			e.preventDefault();
 		});
 
-		window.addEventListener("mousemove", (e) => {
+		window.addEventListener("pointermove", (e) => {
 			if (!this.isScrubbing) return;
 			this.scrubToEvent(e);
 		});
 
-		window.addEventListener("mouseup", () => {
+		const endScrub = () => {
 			if (!this.isScrubbing) return;
 			this.isScrubbing = false;
 			if (this.wasPlayingBeforeScrub) this.play();
-		});
+		};
+		window.addEventListener("pointerup", endScrub);
+		window.addEventListener("pointercancel", endScrub);
 	}
 
 	private scrubToEvent(e: MouseEvent) {
@@ -214,7 +216,7 @@ class VideoManager {
 		const ctx = this.markOverlay.getContext('2d')!;
 		const W = this.markOverlay.width;
 		const H = this.markOverlay.height;
-		const S = this.panZoom.OVERLAY_SCALE;
+		const S = this.panZoom.overlay_scale;
 		ctx.clearRect(0, 0, W, H);
 
 		for (let i = 0; i < 8; i++) {
@@ -244,7 +246,7 @@ class VideoManager {
 		const ctx = this.boxOverlay.getContext('2d')!;
 		const W = this.boxOverlay.width;
 		const H = this.boxOverlay.height;
-		const S = this.panZoom.OVERLAY_SCALE;
+		const S = this.panZoom.overlay_scale;
 		ctx.clearRect(0, 0, W, H);
 
 		// Edge pairs per axis — each pair is [indexA, indexB] where they differ by one bit
@@ -393,7 +395,7 @@ class VideoManager {
 		const ctx = this.guideCtx;
 		const W = this.guideOverlay.width;
 		const H = this.guideOverlay.height;
-		const S = this.panZoom.OVERLAY_SCALE;
+		const S = this.panZoom.overlay_scale;
 		
 		if (!pos || this.state.referenceMarks[this.selectedCorner] !== null) {
 			if (this.noGuide) return;
@@ -430,7 +432,7 @@ class VideoManager {
 	}
 
 	private deleteMarkAtPos(pos: Point2D) {
-		const S = this.panZoom.OVERLAY_SCALE;
+		const S = this.panZoom.overlay_scale;
 
 		this.state.referenceMarks.forEach((mark, index) => {
 			if (!mark) return;

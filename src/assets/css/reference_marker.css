@@ -180,6 +180,11 @@
 
 .ref-viewport {
 	position: relative;
+	/* We handle tap / pinch / pan ourselves; stop the browser scrolling or zooming the page */
+	touch-action: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
 	display: flex;
 	overflow: hidden;
 	justify-content: center;
@@ -202,6 +207,8 @@
 
 .ref-viewport .video-container video {
 	display: block;
+	/* Let touches reach the viewport; iOS otherwise keeps them for the video */
+	pointer-events: none;
 	max-width: none;
 	max-height: none;
 	dynamic-range-limit: standard;
@@ -267,11 +274,19 @@
 
 .ReferenceMarker .play-bar {
 	position: relative;
+	touch-action: none;
 	flex: 1;
 	height: 5px;
 	margin: 0 15px;
 	border-radius: 2.5px;
 	background-color: var(--border-color);
+}
+
+/* Taller invisible hit area so the thin bar is easy to grab with a finger */
+.ReferenceMarker .play-bar::before {
+	position: absolute;
+	content: "";
+	inset: -12px 0;
 }
 
 .ReferenceMarker .play-bar .playhead {
