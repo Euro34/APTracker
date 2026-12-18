@@ -91,6 +91,7 @@
 
 .card .description {
     color: var(--text2-color);
+    font-size: var(--text-s);
 }
 
 .card.done .description {

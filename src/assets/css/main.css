@@ -36,6 +36,12 @@ Color Palette & Font Size
 	--text-xxxs: 0.75rem;
 }
 
+/* iOS Safari enlarges text by itself in landscape unless this is set */
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
 /*-------------------------------------
 Default code
 --------------------------------------*/
@@ -140,5 +146,24 @@ Responsive
 		height: auto;
 		min-height: 100vh;
 		min-height: 100dvh;
+	}
+}
+
+/* Phone landscape */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+	.main {
+		--text-xl: 1.375rem;
+		--text-l: 1.125rem;
+		--text-m: 1rem;
+	}
+}
+
+/* Phones, portrait or landscape */
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+	:root {
+		--text-xl: 1.5rem;
+		--text-l: 1.25rem;
+		--text-m: 1.125rem;
+		--text-xxxs: 0.813rem;
 	}
 }

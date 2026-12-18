@@ -412,6 +412,12 @@
 Touch screens: larger hit areas
 --------------------------------------*/
 @media (pointer: coarse) {
+    /* 16px stops iOS Safari from zooming in on focus */
+    .Visualizer3D .viz-field input[type="number"],
+    .Visualizer3D #viz-speed {
+        font-size: 16px;
+    }
+
     .Visualizer3D .viz-collapse {
         width: 36px;
         height: 36px;

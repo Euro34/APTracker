@@ -73,6 +73,6 @@ Responsive
 @media (pointer: coarse) {
     /* 16px stops iOS Safari from zooming in on focus */
     .input-group input {
-        font-size: var(--text-xs);
+        font-size: 16px;
     }
 }

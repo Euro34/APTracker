@@ -508,6 +508,11 @@ html.reduce-motion *::after {
 Touch screens: larger hit areas
 --------------------------------------*/
 @media (pointer: coarse) {
+    /* 16px stops iOS Safari from zooming in on focus */
+    .SettingsViewer select {
+        font-size: 16px;
+    }
+
     .SettingsViewer .settings-reset-all,
     .SettingsViewer .settings-reset-cat,
     .SettingsViewer .settings-nav-item {

@@ -43,6 +43,11 @@
     gap: 15px;
 }
 
+.step#Calculate {
+    margin-bottom: 20px;
+}
+
+
 .step .step-num {
     display: flex;
     justify-content: center;
@@ -83,6 +88,7 @@
     flex-direction: column;
     margin-top: auto;
     padding-top: 20px;
+    border-top: 1px solid var(--border-color);
     gap: 10px;
 }
 
@@ -179,6 +185,7 @@ Responsive: sidebar becomes a compact sticky top bar
         margin-left: auto;
         padding-top: 0;
         padding-left: 16px;
+        border-top: none;
     }
 
     .workflow .progress > p {
@@ -191,6 +198,10 @@ Responsive: sidebar becomes a compact sticky top bar
 
     .workflow .progress .progress-bar {
         width: 120px;
+    }
+
+    .step#Calculate {
+        margin-bottom: 0px;
     }
 }
 
@@ -225,5 +236,12 @@ Responsive: sidebar becomes a compact sticky top bar
     /* Not enough room beside the toolbar: keep the logo, drop the name */
     .workflow .header h1 {
         display: none;
+    }
+}
+
+/* Phone landscape: a sticky top bar would cover too much of the short screen */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    .workflow {
+        position: static;
     }
 }

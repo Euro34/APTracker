@@ -2,9 +2,6 @@
 Editor header (Sync Editor)
 --------------------------------------*/
 .toolbar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -195,5 +192,12 @@ Responsive: floating toolbar joins the top bar
         width: 36px;
         height: 36px;
         padding: 8px;
+    }
+}
+
+/* Phone landscape: scroll away with the non-sticky top bar instead of floating over the page */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    .floating-toolbar {
+        position: absolute;
     }
 }

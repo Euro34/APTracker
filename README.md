@@ -115,9 +115,9 @@ Open the **Reference Object Marker**.
 2. Scrub to a frame where the box corners are clearly visible.
 3. Pick a corner from the list. The 3D widget highlights which corner that is.
 4. Left-click the exact corner in the video. Move in with the scroll wheel for precision.
-5. Repeat until you have marked **at least 6 corners in each video**. Marking every visible corner improves accuracy.
+5. Repeat until **at least 6 corners in each video** have been marked. Marking every visible corner improves accuracy.
 
-**Touch mode** (the crosshair button under the delete button, or **Settings → Controls**) is easier on a phone or tablet: a crosshair stays fixed in the middle of the video, you drag the video until the corner sits under it, then press **Mark** (or `Enter`). Taps and clicks don't place marks in this mode.
+**Touch mode** (the crosshair button under the delete button, or **Settings → Controls**) is more precise for touch controls: a crosshair stays fixed in the middle of the video, you drag the video until the corner sits under it, then press **Mark** (or `Enter`). Taps and clicks don't place marks in this mode.
 
 While marking, dashed guide lines are drawn from the cursor (from the crosshair in touch mode) to the already-marked neighboring corners, and the box's edges are extended toward their vanishing points. To remove a mark, middle-click it or use the delete button.
 
@@ -132,7 +132,7 @@ Open the **Target Marker** and choose Camera A or B.
 - **Manual marking:** left-click the target in the frame. With **Auto Forwarding** on (the default), the video moves to the next frame after each click, so you can click your way through the action.
 - **Auto Track:** Once the previous frame is marked, this predicts the target's position in the current frame.
 - **Continuously Track:** repeats the Auto Track frame after frame until tracking fails, the clip ends, or you click it again to stop.
-- **Touch mode:** turn on with the crosshair button under the delete button. Drag the video until the target sits under the fixed crosshair, then press **Mark** (or `Enter`). Auto Forwarding works the same way.
+- **Touch mode:** turn on with the crosshair button under the delete button. Drag the video until the target sits under the fixed crosshair, then press **Mark** (or `Enter`).
 - Remove a wrong mark by middle-clicking it or with the delete button.
 
 Check auto-tracked marks by eye. Gaps longer than about 1.5 frames of the lower fps camera are left empty in the result. You need at least one mark in each video to calculate, but for useful results, mark the target throughout the action in both videos.

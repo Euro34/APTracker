@@ -294,7 +294,7 @@ Prose (rendered markdown)
     border-radius: 4px;
     background-color: var(--background2-color);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.9em;
+    font-size: var(--text-s);
 }
 
 .InfoViewer .info-content pre {
