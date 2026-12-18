@@ -34,6 +34,8 @@ class VideoManager {
 	private timeDisplay = this.viewPort.querySelector(".time") as HTMLDivElement;
 	
 	private deleteBtn = this.viewPort.querySelector(".delete") as HTMLButtonElement;
+	private touchToggle = this.viewPort.querySelector(".touch-toggle") as HTMLButtonElement;
+	private markBtn = this.viewPort.querySelector(".mark") as HTMLButtonElement;
 
 	private panZoom = new PanZoom(this.viewPort, this.container, this.video, [this.markOverlay, this.guideOverlay, this.boxOverlay]);
 	private get dotRadius() { return settings.get("markSize"); }
@@ -59,11 +61,7 @@ class VideoManager {
 
 		this.bindScrubEvents();
 
-		this.panZoom.onLeftClick = (pos) => {
-			if (!this.state.hasVideo) return;
-			this.state.updateReferenceMarks(this.selectedCorner, pos);
-			this.drawMarks();
-		};
+		this.panZoom.onLeftClick = (pos) => this.markAt(pos);
 		this.panZoom.onMiddleClick = (pos) => {
 			if (!this.state.hasVideo) return;
 			this.deleteMarkAtPos(pos);
@@ -71,7 +69,38 @@ class VideoManager {
 		this.panZoom.onMouseMove = (pos) => {
 			if (!this.state.hasVideo) return;
 			this.drawGuideLines(pos);
-		}
+		};
+		this.panZoom.onViewChange = () => this.refreshCrosshairGuide();
+
+		this.touchToggle.addEventListener("click", () => settings.set("touchMode", !settings.get("touchMode")));
+		this.markBtn.addEventListener("click", () => this.markAtCrosshair());
+		settings.watch(["touchMode"], () => this.applyTouchMode());
+	}
+
+	private applyTouchMode() {
+		const on = settings.get("touchMode");
+		this.viewPort.classList.toggle("touch-mode", on);
+		this.touchToggle.classList.toggle("active", on);
+		this.panZoom.setTouchMode(on);
+		if (!on) this.drawGuideLines(null);
+	}
+
+	private markAt(pos: Point2D) {
+		if (!this.state.hasVideo) return;
+		this.state.updateReferenceMarks(this.selectedCorner, pos);
+		this.drawMarks();
+		this.refreshCrosshairGuide();
+	}
+
+	private markAtCrosshair() {
+		const pos = this.panZoom.centerNorm();
+		if (pos) this.markAt(pos);
+	}
+
+	// In touch mode the guide lines run from the crosshair instead of the cursor
+	private refreshCrosshairGuide() {
+		if (!settings.get("touchMode") || !this.state.hasVideo) return;
+		this.drawGuideLines(this.panZoom.centerNorm());
 	}
 	
 	public updateVideoState(videoState: VideoState) {
@@ -96,6 +125,7 @@ class VideoManager {
 			this.panZoom.resetView();
 			this.panZoom.fitCanvasToVideo();
 			this.drawMarks();
+			this.refreshCrosshairGuide();
 		}, { once: true });
 	}
 
@@ -108,16 +138,18 @@ class VideoManager {
 		this.selectedCorner = index;
 		this.drawMarks();
 		this.drawGuideLines(null);
+		this.refreshCrosshairGuide();
 	}
 	
 	// Keyboard shortcut actions handled by this viewport
-	public runAction(action: "playPause" | "prevFrame" | "nextFrame" | "deleteMark") {
+	public runAction(action: "playPause" | "prevFrame" | "nextFrame" | "deleteMark" | "mark") {
 		if (!this.state.hasVideo) return;
 		switch (action) {
 			case "playPause": this.togglePlay(); break;
 			case "prevFrame": this.stepFrames(-settings.get("frameStep")); break;
 			case "nextFrame": this.stepFrames(settings.get("frameStep")); break;
 			case "deleteMark": this.deleteMark(this.selectedCorner); break;
+			case "mark": if (settings.get("touchMode")) this.markAtCrosshair(); break;
 		}
 	}
 
@@ -453,6 +485,7 @@ class VideoManager {
 	private deleteMark(index: number) {
 		this.state.updateReferenceMarks(index, null);
 		this.drawMarks();
+		this.refreshCrosshairGuide();
 	}
 }
 
@@ -695,7 +728,7 @@ export class ReferenceMarker {
 		} else if (action.startsWith("corner")) {
 			this.selectCorner(Number(action.slice(6)) - 1);
 		} else {
-			this.videoManager.runAction(action as "playPause" | "prevFrame" | "nextFrame" | "deleteMark");
+			this.videoManager.runAction(action as "playPause" | "prevFrame" | "nextFrame" | "deleteMark" | "mark");
 		}
 	}
 
@@ -714,6 +747,7 @@ export class ReferenceMarker {
 		const q = (sel: string) => this.refMarker.querySelector(sel);
 		tip(q(".player .play"), "Play/Pause", "playPause");
 		tip(q(".delete"), "Delete mark", "deleteMark");
+		tip(q(".mark"), "Mark at the crosshair", "mark");
 		tip(this.vidABtn, "Camera A", "switchCamera");
 		tip(this.vidBBtn, "Camera B", "switchCamera");
 		this.cornerBtn.forEach((btn, i) => tip(btn, btn.textContent ?? "", `corner${i + 1}` as RefAction));

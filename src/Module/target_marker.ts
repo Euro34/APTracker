@@ -21,6 +21,8 @@ class VideoManager {
 	private frameDisplay = this.viewPort.querySelector(".frame") as HTMLDivElement;
 
     private deleteBtn = this.viewPort.querySelector(".delete") as HTMLButtonElement;
+	private touchToggle = this.viewPort.querySelector(".touch-toggle") as HTMLButtonElement;
+	private markBtn = this.viewPort.querySelector(".mark") as HTMLButtonElement;
 	
     private panZoom = new PanZoom(this.viewPort, this.container, this.video, [this.markOverlay]);
 	private get dotRadius() { return settings.get("markSize"); }
@@ -99,17 +101,33 @@ class VideoManager {
 
         this.bindScrubEvents();
 
-        this.panZoom.onLeftClick = (pos) => {
-			if (!this.state.hasVideo) return;
-			this.state.updateTargetMarks(this.selectedFrame, pos);
-			this.drawMarks();
-			if (this.autoForward) this.seekForward();
-		};
+        this.panZoom.onLeftClick = (pos) => this.markAt(pos);
 		this.panZoom.onMiddleClick = (pos) => {
 			if (!this.state.hasVideo) return;
 			this.deleteMarkAtPos(pos);
 		};
+
+		this.touchToggle.addEventListener("click", () => settings.set("touchMode", !settings.get("touchMode")));
+		this.markBtn.addEventListener("click", () => this.markAtCrosshair());
+		settings.watch(["touchMode"], () => {
+			const on = settings.get("touchMode");
+			this.viewPort.classList.toggle("touch-mode", on);
+			this.touchToggle.classList.toggle("active", on);
+			this.panZoom.setTouchMode(on);
+		});
     }
+
+	private markAt(pos: Point2D) {
+		if (!this.state.hasVideo) return;
+		this.state.updateTargetMarks(this.selectedFrame, pos);
+		this.drawMarks();
+		if (this.autoForward) this.seekForward();
+	}
+
+	private markAtCrosshair() {
+		const pos = this.panZoom.centerNorm();
+		if (pos) this.markAt(pos);
+	}
 
     public updateVideoState(videoState: VideoState) {
 		this.dontUpdatePlayhead = true;
@@ -178,6 +196,7 @@ class VideoManager {
 			case "deleteMark": this.deleteMark(this.selectedFrame); break;
 			case "autoTrack": this.autoTrack.click(); break;
 			case "toggleAutoForward": this.autoForwardBtn.click(); break;
+			case "mark": if (settings.get("touchMode")) this.markAtCrosshair(); break;
 		}
 	}
 
@@ -429,6 +448,7 @@ export class TargetMarker {
 		tip(q(".player .play"), "Play/Pause", "playPause");
 		tip(q(".player .forward"), "Next frame", "nextFrame");
 		tip(q(".delete"), "Delete mark", "deleteMark");
+		tip(q(".mark"), "Mark at the crosshair", "mark");
 		tip(q("#auto-Track"), "Track the target from the previous frame", "autoTrack");
 		tip(q("#auto-forward"), "Forward by 1 frame after marking", "toggleAutoForward");
 	}

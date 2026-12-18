@@ -111,6 +111,7 @@ const CATEGORIES: Category[] = [
 					{ kind: "range", key: "videoZoomSensitivity", label: "Scroll zoom sensitivity", min: 0.2, max: 3, step: 0.1, format: times },
 					{ kind: "toggle", key: "invertZoom", label: "Invert scroll zoom", desc: "Scroll up to zoom out instead of in." },
 					{ kind: "range", key: "maxVideoZoom", label: "Maximum video zoom", min: 5, max: 50, step: 1, format: (v) => `${v}×` },
+					{ kind: "toggle", key: "touchMode", label: "Touch mode (crosshair marking)", desc: "Marker pages: drag to move the video under a fixed crosshair, then press Mark. Taps and clicks no longer mark." },
 				],
 			},
 			{

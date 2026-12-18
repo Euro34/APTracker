@@ -21,6 +21,7 @@ export const TARGET_ACTIONS = {
 	deleteMark: "Delete mark on this frame",
 	autoTrack: "Auto track this frame",
 	toggleAutoForward: "Toggle auto forwarding",
+	mark: "Mark at the crosshair (touch mode)",
 	switchCamera: "Switch camera A / B",
 } as const;
 export type TargetAction = keyof typeof TARGET_ACTIONS;
@@ -40,6 +41,7 @@ export const REF_ACTIONS = {
 	corner6: "Select Top · Front · Right",
 	corner7: "Select Top · Back · Left",
 	corner8: "Select Top · Back · Right",
+	mark: "Mark at the crosshair (touch mode)",
 	switchCamera: "Switch camera A / B",
 } as const;
 export type RefAction = keyof typeof REF_ACTIONS;
@@ -88,6 +90,7 @@ export interface SettingsData {
 	orbitPanSpeed: number;
 	orbitDamping: boolean;
 	frameStep: number;
+	touchMode: boolean;
 
 	// Keyboard
 	vizKeys: KeyMap<VizAction>;
@@ -130,6 +133,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
 	orbitPanSpeed: 1,
 	orbitDamping: true,
 	frameStep: 1,
+	touchMode: false,
 
 	vizKeys: {
 		playPause: [" "],
@@ -150,6 +154,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
 		deleteMark: ["Delete", "Backspace"],
 		autoTrack: ["t"],
 		toggleAutoForward: ["a"],
+		mark: ["Enter"],
 		switchCamera: ["Tab"],
 	},
 	refKeys: {
@@ -167,6 +172,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
 		corner6: ["6"],
 		corner7: ["7"],
 		corner8: ["8"],
+		mark: ["Enter"],
 		switchCamera: ["Tab"],
 	},
 	syncKeys: {

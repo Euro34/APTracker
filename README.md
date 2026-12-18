@@ -117,7 +117,9 @@ Open the **Reference Object Marker**.
 4. Left-click the exact corner in the video. Move in with the scroll wheel for precision.
 5. Repeat until you have marked **at least 6 corners in each video**. Marking every visible corner improves accuracy.
 
-While marking, dashed guide lines are drawn from the cursor to the already-marked neighboring corners, and the box's edges are extended toward their vanishing points. To remove a mark, middle-click it or use the delete button.
+**Touch mode** (the crosshair button under the delete button, or **Settings → Controls**) is easier on a phone or tablet: a crosshair stays fixed in the middle of the video, you drag the video until the corner sits under it, then press **Mark** (or `Enter`). Taps and clicks don't place marks in this mode.
+
+While marking, dashed guide lines are drawn from the cursor (from the crosshair in touch mode) to the already-marked neighboring corners, and the box's edges are extended toward their vanishing points. To remove a mark, middle-click it or use the delete button.
 
 **Make sure** the corners marked in video A and video B are the same physical corner of the box in the real world. Choosing different physical corners in each video will give mismatched coordinate systems and break the result.
 
@@ -130,6 +132,7 @@ Open the **Target Marker** and choose Camera A or B.
 - **Manual marking:** left-click the target in the frame. With **Auto Forwarding** on (the default), the video moves to the next frame after each click, so you can click your way through the action.
 - **Auto Track:** Once the previous frame is marked, this predicts the target's position in the current frame.
 - **Continuously Track:** repeats the Auto Track frame after frame until tracking fails, the clip ends, or you click it again to stop.
+- **Touch mode:** turn on with the crosshair button under the delete button. Drag the video until the target sits under the fixed crosshair, then press **Mark** (or `Enter`). Auto Forwarding works the same way.
 - Remove a wrong mark by middle-clicking it or with the delete button.
 
 Check auto-tracked marks by eye. Gaps longer than about 1.5 frames of the lower fps camera are left empty in the result. You need at least one mark in each video to calculate, but for useful results, mark the target throughout the action in both videos.
@@ -166,6 +169,9 @@ The keys below are the defaults. Every shortcut can be changed in **Settings →
 |  | Middle-click | Delete the mark under the cursor |
 |  | Scroll | Zoom toward the cursor (up to 20× by default) |
 |  | Right-drag | Pan |
+| Marker video in touch mode | Left-drag / one-finger drag | Pan the video under the crosshair |
+|  | Pinch / scroll | Zoom |
+|  | **Mark** button | Place a mark at the crosshair |
 | Table Viewer | Click row or point | Hide / show that point in the plot |
 |  | Click equation | Hide / show the trendline |
 |  | Double-click plot | Reset the plot view |
@@ -197,6 +203,7 @@ The keys below are the defaults. Every shortcut can be changed in **Settings →
 | `Delete` or `Backspace` | Delete the mark of the selected corner |
 | `↑` / `↓` | Select the previous / next corner |
 | `1` to `8` | Select a corner directly (in the order of the corner list) |
+| `Enter` | Mark at the crosshair (touch mode) |
 | `Tab` | Switch between Camera A and Camera B |
 
 ### Keyboard shortcuts (Target Marker)
@@ -209,6 +216,7 @@ The keys below are the defaults. Every shortcut can be changed in **Settings →
 | `Delete` or `Backspace` | Delete the mark on the current frame |
 | `T` | Auto track the current frame |
 | `A` | Turn auto forwarding on or off |
+| `Enter` | Mark at the crosshair (touch mode) |
 | `Tab` | Switch between Camera A and Camera B |
 
 ### Keyboard shortcuts (3D Visualizer)
@@ -236,7 +244,7 @@ Open **Settings** with the gear button in the toolbar. Changes apply immediately
 | --- | --- |
 | General | Warning before leaving the page while videos are loaded, reduced motion |
 | Appearance | Accent color, 3D Visualizer and diagram backgrounds, grid color, reference object color, camera A/B colors, X/Y/Z axis colors, target mark color, mark size |
-| Controls | Scroll-zoom sensitivity, inverted scroll zoom, and maximum zoom for the video viewports and the plot. Orbit, zoom, and pan sensitivity and camera smoothing for the 3D views. The frame step used by the previous / next frame buttons and keys |
+| Controls | Scroll-zoom sensitivity, inverted scroll zoom, and maximum zoom for the video viewports and the plot. Touch mode (crosshair marking) for the marker pages. Orbit, zoom, and pan sensitivity and camera smoothing for the 3D views. The frame step used by the previous / next frame buttons and keys |
 | Keyboard | Up to two keys for each Sync Editor, Reference Object Marker, Target Marker and 3D Visualizer action. If a key is already in use, it moves to the new action |
 | 3D Visualizer | Default playback speed, default field of view, whether gaps are interpolated by default, and whether the position readout and the view cube are shown |
 
