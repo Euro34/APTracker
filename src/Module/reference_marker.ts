@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Point2D } from '../core/Types'
 import { VideoState } from '../core/VideoState'
 import { PanZoom } from '../core/PanZoom';
+import { toggleSidebar } from './helper';
 import { settings, axisColors, rgba, applyOrbitSpeeds, DIAGRAM_KEYS, actionForKey, isTypingTarget, keyLabel, type RefAction } from '../core/Settings';
 
 // Color handler
@@ -656,6 +657,9 @@ export class ReferenceMarker {
 	private refMarker = document.getElementById("ReferenceMarker") as HTMLDivElement;
 	private vidABtn = this.refMarker.querySelector("#vid-btn-a") as HTMLButtonElement;
 	private vidBBtn = this.refMarker.querySelector("#vid-btn-b") as HTMLButtonElement;
+	private sidebar = document.getElementById("referenceMarker-sidebar") as HTMLDivElement;
+	private sidebarToggle = document.getElementById("ref-sidebar-toggle") as HTMLButtonElement;
+	private sidebarLabel = document.getElementById("ref-sidebar-label") as HTMLSpanElement;
 	
 	private cardA = document.getElementById("ref-corner-A") as HTMLDivElement;
 	private cardB = document.getElementById("ref-corner-B") as HTMLDivElement;
@@ -695,6 +699,8 @@ export class ReferenceMarker {
 				this.selectCorner(idx);
 			});
 		});
+
+		this.sidebarToggle.addEventListener("click", () => toggleSidebar(this.sidebar, this.sidebarToggle));
 
 		this.vidABtn.addEventListener('click', () => this.selectVideo('a'));
 		this.vidABtn.setAttribute("disabled", "true");
@@ -770,6 +776,7 @@ export class ReferenceMarker {
 
 		this.widget!.setSelectedCorner(index);
 		this.videoManager.updateSelectedCorner(index);
+		this.updateSidebarLabel();
 	}
 
 	private selectVideo(video: 'a' | 'b') {
@@ -782,6 +789,14 @@ export class ReferenceMarker {
 			this.vidABtn.classList.remove("active");
 			this.videoManager.updateVideoState(this.stateB);
 		}
+		this.updateSidebarLabel();
+	}
+
+	// The phone panel's toggle names the corner and camera, so they stay visible while it is collapsed
+	private updateSidebarLabel() {
+		const corner = this.cornerBtn[this.selectedCornerIndex()].textContent ?? "";
+		const camera = this.vidBBtn.classList.contains("active") ? "Camera B" : "Camera A";
+		this.sidebarLabel.textContent = `${camera} · ${corner}`;
 	}
 
 	private updateCard() {

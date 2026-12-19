@@ -58,6 +58,61 @@ Brand (logo + app name + editor title)
 }
 
 /*-------------------------------------
+Sidebar collapse toggle (marker pages; shown only on phones by their CSS)
+--------------------------------------*/
+.sidebar-toggle {
+	display: none;
+	justify-content: space-between;
+	align-items: center;
+	flex-shrink: 0;
+	width: 100%;
+	min-height: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--border-color);
+	border-radius: 10px;
+	background-color: var(--background2-color);
+	font-size: var(--text-xxxs);
+	gap: 10px;
+}
+
+:where(.hover-input) .sidebar-toggle:hover {
+	background-color: var(--border-color);
+}
+
+.sidebar-toggle-label {
+	overflow: hidden;
+	min-width: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Points down (hide) when open, up (show) when collapsed */
+.sidebar-toggle-chevron {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	border-right: 2px solid var(--text1-color);
+	border-bottom: 2px solid var(--text1-color);
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform 0.2s ease;
+}
+
+.sidebar.collapsed .sidebar-toggle-chevron {
+	transform: translateY(2px) rotate(-135deg);
+}
+
+/* Phone landscape: the sidebar is a left rail, so point left (hide) and right (show) */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+	.sidebar-toggle-chevron {
+		transform: translateX(2px) rotate(135deg);
+	}
+
+	.sidebar.collapsed .sidebar-toggle-chevron {
+		transform: translateX(-2px) rotate(-45deg);
+	}
+}
+
+/*-------------------------------------
 Editor actions (info + close)
 --------------------------------------*/
 .editor-actions {

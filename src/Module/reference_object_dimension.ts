@@ -48,7 +48,10 @@ export class ReferenceObjectDimension {
         new ResizeObserver(() => {
             const w = container.clientWidth;
             const h = container.clientHeight;
+            if (w === 0 || h === 0) return;
             this.renderer!.setSize(w, h);
+            // Rebuild so the camera aspect matches the new size (it changes a lot on phone rotation)
+            this.render();
         }).observe(container);
 
         this.render();

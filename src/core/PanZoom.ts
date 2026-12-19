@@ -6,7 +6,6 @@ export class PanZoom {
 	private content: HTMLVideoElement;
 	private overlay: HTMLCanvasElement[];
 
-    private needsTransform = false;
 	// Scale to keep overlay sharp
 	public overlay_scale = 1;
     // Limit the total number of pixels in the overlay canvases to avoid hitting browser limits.
@@ -43,10 +42,9 @@ export class PanZoom {
 
         new ResizeObserver(() => {
             if (this.viewPort.clientWidth === 0 || this.viewPort.clientHeight === 0) return;
-            if (this.needsTransform) {
-                this.needsTransform = false;
-                this.applyTransform();
-            }
+            // Refit on every resize: rotation, collapsing a marker panel, or the page first becoming visible
+            this.clampPan();
+            this.applyTransform();
         }).observe(this.viewPort);
 	}
 
@@ -285,10 +283,8 @@ export class PanZoom {
 		const vpW = this.viewPort.clientWidth;
 		const vpH = this.viewPort.clientHeight;
 
-		if (vpW === 0 || vpH === 0) {
-			this.needsTransform = true;
-			return;
-		}
+		// Hidden page: the ResizeObserver applies it once the viewport has a size
+		if (vpW === 0 || vpH === 0) return;
 
 		const fit = this.fitSize(vpW, vpH);
 		const SIZE_ZOOM_CAP = 10;

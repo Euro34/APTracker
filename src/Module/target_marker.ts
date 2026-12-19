@@ -1,6 +1,7 @@
 import { Point2D } from "../core/Types";
 import { VideoState } from "../core/VideoState";
 import { PanZoom } from "../core/PanZoom";
+import { toggleSidebar } from "./helper";
 import { captureGrayFrame, trackPoint } from "../core/AutoTrack";
 import { settings, actionForKey, isTypingTarget, keyLabel, rgba, type TargetAction } from "../core/Settings";
 
@@ -372,6 +373,9 @@ export class TargetMarker {
     private targetMarker = document.getElementById("TargetMarker") as HTMLDivElement;
 	private vidABtn = this.targetMarker.querySelector("#vid-btn-a") as HTMLButtonElement;
 	private vidBBtn = this.targetMarker.querySelector("#vid-btn-b") as HTMLButtonElement;
+	private sidebar = document.getElementById("targetMarker-sidebar") as HTMLDivElement;
+	private sidebarToggle = document.getElementById("target-sidebar-toggle") as HTMLButtonElement;
+	private sidebarLabel = document.getElementById("target-sidebar-label") as HTMLSpanElement;
 
 	private cardA = document.getElementById("target-A") as HTMLDivElement;
 	private cardB = document.getElementById("target-B") as HTMLDivElement;
@@ -407,6 +411,8 @@ export class TargetMarker {
 
 		window.addEventListener("keydown", (e) => this.onKey(e));
 		settings.watch(["targetKeys"], () => this.updateKeyTooltips());
+
+		this.sidebarToggle.addEventListener("click", () => toggleSidebar(this.sidebar, this.sidebarToggle));
 
         this.vidABtn.addEventListener('click', () => this.selectVideo('a'));
 		this.vidABtn.setAttribute("disabled", "true");
@@ -470,6 +476,8 @@ export class TargetMarker {
 			this.vidABtn.classList.remove("active");
 			this.videoManager.updateVideoState(this.stateB);
 		}
+		// The phone panel's toggle names the camera, so it stays visible while the panel is collapsed
+		this.sidebarLabel.textContent = video === "a" ? "Camera A" : "Camera B";
 	}
 
     private updateCard() {

@@ -439,3 +439,286 @@ Touch screens: larger hit areas
 		min-height: 36px;
 	}
 }
+
+/*-------------------------------------
+Phone portrait: video on top, controls in a fixed panel below
+--------------------------------------*/
+@media (max-width: 600px) and (orientation: portrait) {
+	.ReferenceMarker .content {
+		flex-direction: column;
+	}
+
+	.ReferenceMarker .ref-viewport {
+		min-height: 0;
+	}
+
+	.ReferenceMarker .sidebar {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-areas:
+			"toggle toggle"
+			"box corners"
+			"cams cams";
+		align-items: center;
+		order: 2;
+		flex-shrink: 0;
+		width: 100%;
+		min-width: 0;
+		max-height: 45dvh;
+		padding: 10px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+		border-top: 1px solid var(--border-color);
+		border-right: none;
+		gap: 8px 10px;
+	}
+
+	.ReferenceMarker .sidebar .sidebar-brand {
+		display: none;
+	}
+
+	.ReferenceMarker .sidebar-toggle {
+		display: flex;
+		grid-area: toggle;
+	}
+
+	.ReferenceMarker .sidebar.collapsed {
+		grid-template-areas: "toggle toggle";
+	}
+
+	.ReferenceMarker .sidebar.collapsed > :not(.sidebar-toggle) {
+		display: none;
+	}
+
+	.ReferenceMarker .ref-3d-widget {
+		grid-area: box;
+		width: 104px;
+		border-radius: 14px;
+	}
+
+	.ReferenceMarker .corner-selector {
+		grid-area: corners;
+	}
+
+	.ReferenceMarker .corner-selector {
+		container-type: inline-size;
+		gap: 6px;
+	}
+
+	/* Font scales with the selector width so "Bottom · Front · Right" stays on one line */
+	.ReferenceMarker .corner-selector .corner-btn {
+		overflow: hidden;
+		padding: 4px 2px;
+		font-size: clamp(8px, 4.4cqi - 1px, var(--text-xxxs));
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.ReferenceMarker .vid-selector {
+		grid-area: cams;
+		margin-top: 0;
+		padding-top: 0;
+		border-top: none;
+		gap: 6px;
+	}
+
+	.ReferenceMarker .editor-actions {
+		top: calc(env(safe-area-inset-top) + 10px);
+		right: 10px;
+		padding: 4px;
+		gap: 2px;
+	}
+
+	.ReferenceMarker .editor-actions button {
+		width: 38px;
+		height: 38px;
+		padding: 9px;
+	}
+
+	.ReferenceMarker .player {
+		bottom: 10px;
+		width: calc(100% - 20px);
+		height: 48px;
+		padding: 0 6px;
+		gap: 6px;
+	}
+
+	.ReferenceMarker .player button {
+		width: 40px;
+		padding: 0;
+	}
+
+	.ReferenceMarker .play-bar {
+		margin: 0 8px;
+	}
+
+	.ReferenceMarker .time {
+		width: auto;
+		min-width: 76px;
+		font-size: var(--text-xxxs);
+	}
+
+	.ReferenceMarker button.delete,
+	.ReferenceMarker button.touch-toggle {
+		left: 10px;
+		width: 44px;
+		height: 44px;
+	}
+
+	.ReferenceMarker button.delete {
+		top: calc(env(safe-area-inset-top) + 10px);
+	}
+
+	.ReferenceMarker button.touch-toggle {
+		top: calc(env(safe-area-inset-top) + 64px);
+	}
+
+	.ReferenceMarker button.delete img,
+	.ReferenceMarker button.touch-toggle img {
+		width: 24px;
+		height: 24px;
+	}
+
+	.ReferenceMarker button.mark {
+		right: 10px;
+		bottom: 70px;
+		height: 52px;
+	}
+}
+
+/*-------------------------------------
+Phone landscape: narrow left rail
+--------------------------------------*/
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+	.ReferenceMarker .sidebar {
+		width: calc(220px + env(safe-area-inset-left));
+		min-width: 0;
+		padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px) max(8px, env(safe-area-inset-left));
+		gap: 6px;
+	}
+
+	.ReferenceMarker .sidebar .sidebar-brand {
+		display: none;
+	}
+
+	.ReferenceMarker .sidebar-toggle {
+		display: flex;
+	}
+
+	/* Fits "Camera A · Bottom · Front · Right" on one line in the rail */
+	.ReferenceMarker .sidebar-toggle {
+		padding: 0 8px;
+		gap: 6px;
+	}
+
+	.ReferenceMarker .sidebar-toggle-label {
+		font-size: 0.688rem;
+	}
+
+	/* Collapsed: the rail is one tall toggle, with its label read bottom to top */
+	.ReferenceMarker .sidebar.collapsed {
+		width: calc(48px + env(safe-area-inset-left));
+		padding-right: 6px;
+	}
+
+	.ReferenceMarker .sidebar.collapsed > :not(.sidebar-toggle) {
+		display: none;
+	}
+
+	.ReferenceMarker .sidebar.collapsed .sidebar-toggle {
+		flex: 1;
+		flex-direction: column;
+		justify-content: flex-start;
+		padding: 14px 0;
+	}
+
+	.ReferenceMarker .sidebar.collapsed .sidebar-toggle-label {
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+	}
+
+	.ReferenceMarker .sidebar.collapsed .sidebar-toggle-chevron {
+		order: -1;
+	}
+
+	.ReferenceMarker .ref-3d-widget {
+		width: auto;
+		height: 34dvh;
+		border-radius: 14px;
+	}
+
+	.ReferenceMarker .corner-selector {
+		container-type: inline-size;
+		gap: 6px;
+	}
+
+	/* Font scales with the selector width so "Bottom · Front · Right" stays on one line */
+	.ReferenceMarker .corner-selector .corner-btn {
+		overflow: hidden;
+		padding: 4px 2px;
+		font-size: clamp(8px, 4.4cqi - 1px, var(--text-xxxs));
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.ReferenceMarker .vid-selector {
+		padding-top: 6px;
+	}
+
+	.ReferenceMarker .editor-actions {
+		top: 8px;
+		right: max(8px, env(safe-area-inset-right));
+		padding: 3px;
+		gap: 2px;
+	}
+
+	.ReferenceMarker .editor-actions button {
+		width: 36px;
+		height: 36px;
+		padding: 8px;
+	}
+
+	.ReferenceMarker .player {
+		bottom: calc(env(safe-area-inset-bottom) + 8px);
+		width: calc(100% - 20px);
+		height: 46px;
+		padding: 0 8px;
+		gap: 6px;
+	}
+
+	.ReferenceMarker .player button {
+		width: 40px;
+		padding: 0;
+	}
+
+	.ReferenceMarker .time {
+		width: auto;
+		min-width: 76px;
+		font-size: var(--text-xxxs);
+	}
+
+	.ReferenceMarker button.delete,
+	.ReferenceMarker button.touch-toggle {
+		left: 8px;
+		width: 40px;
+		height: 40px;
+	}
+
+	.ReferenceMarker button.delete {
+		top: 8px;
+	}
+
+	.ReferenceMarker button.touch-toggle {
+		top: 56px;
+	}
+
+	.ReferenceMarker button.delete img,
+	.ReferenceMarker button.touch-toggle img {
+		width: 22px;
+		height: 22px;
+	}
+
+	.ReferenceMarker button.mark {
+		right: max(10px, env(safe-area-inset-right));
+		bottom: calc(env(safe-area-inset-bottom) + 64px);
+		height: 50px;
+	}
+}

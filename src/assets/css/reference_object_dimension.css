@@ -76,3 +76,49 @@ Responsive
         font-size: 16px;
     }
 }
+
+/* Phone landscape: the three inputs stack next to the diagram, each label beside its input,
+   so the whole card fits in the short screen. After the container query so it wins there too. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    .card#RefDim .card-content {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .card#RefDim .input-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex-shrink: 0;
+        width: min(300px, 50%);
+        gap: 8px;
+    }
+
+    .card#RefDim .input-group {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+    }
+
+    .card#RefDim .input-group input {
+        padding: 6px 10px;
+    }
+
+    /* Matches the input column's height instead of a 16:9 box, which would be taller than the screen */
+    .card#RefDim #refObjDiagram {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        height: auto;
+        min-height: 250px;
+        aspect-ratio: auto;
+        position: relative;
+    }
+
+    /* Out of the flow, so the renderer's fixed pixel size can't hold the row at its old height */
+    .card#RefDim #refObjDiagram canvas {
+        position: absolute;
+        inset: 0;
+    }
+}
